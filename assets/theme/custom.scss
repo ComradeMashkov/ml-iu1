@@ -269,7 +269,7 @@ $rk: #C0362C;
 
 // Home page photo squeeze (assets/photo-squeeze.js).
 .squeeze { margin: 0 0 2rem; padding: 1rem 1.2rem; border-radius: 10px; border: 1px solid rgba(#2F7D4F, .25); }
-.squeeze-controls { display: flex; flex-wrap: wrap; gap: .8rem 1.5rem; align-items: center; }
+.squeeze-controls, .squeeze-controls p { margin: 0; display: flex; flex-wrap: wrap; gap: .8rem 1.5rem; align-items: center; }
 .squeeze-pick { position: relative; overflow: hidden; cursor: pointer; padding: .4rem .9rem; border-radius: 6px; background: #2F7D4F; color: #fff; font-weight: 500; }
 .squeeze-pick:focus-within { outline: 2px solid #D9A21B; outline-offset: 2px; }
 // The invisible file input covers only the green button, so clicks next to it reach the k buttons.

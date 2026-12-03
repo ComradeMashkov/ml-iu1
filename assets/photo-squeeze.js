@@ -60,9 +60,7 @@
     }, 30);
   }
 
-  input.addEventListener("change", async () => {
-    const file = input.files[0];
-    if (!file) return;
+  async function load(file) {
     try {
       const bitmap = await createImageBitmap(file);
       const scale = Math.min(1, 320 / Math.max(bitmap.width, bitmap.height));
@@ -79,7 +77,11 @@
     } catch {
       status.textContent = "Не получилось открыть этот файл как картинку. Попробуйте JPG или PNG.";
     }
-  });
+  }
+
+  input.addEventListener("change", () => { if (input.files[0]) load(input.files[0]); });
   kButtons.forEach((b) => b.addEventListener("click", () => { k = Number(b.dataset.k); draw(); }));
   draw();
+  // Until a visitor picks a photo, show the example from data-example (a site file, not a visitor photo).
+  fetch(box.dataset.example).then((r) => r.blob()).then((blob) => { if (!input.files[0]) load(blob); });
 })();

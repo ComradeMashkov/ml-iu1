@@ -45,11 +45,11 @@ toc: false
 
 ## Сожмите своё фото
 
-Как на последней лекции с собором: k-means оставляет на фото только k цветов.
-Выберите любое фото и число цветов. Фото никуда не отправляется и нигде
+Как на последней лекции: k-means оставляет на фото только k цветов.
+Для начала сожмём мем, потом выберите своё фото и число цветов. Фото никуда не отправляется и нигде
 не сохраняется: всё считается в вашем браузере, после закрытия вкладки ничего не остаётся.
 
-<div class="squeeze">
+<div class="squeeze" data-example="assets/squeeze-example.jpg">
 <div class="squeeze-controls">
 <label class="squeeze-pick">Выбрать фото <input type="file" accept="image/*"></label>
 <span class="squeeze-k" role="group" aria-label="Число цветов">Цветов:
@@ -57,11 +57,11 @@ toc: false
 </span>
 </div>
 <div class="squeeze-pair">
-<figure><canvas data-original width="320" height="200" aria-label="Исходное фото"></canvas><figcaption>Ваше фото</figcaption></figure>
+<figure><canvas data-original width="320" height="200" aria-label="Исходное фото"></canvas><figcaption>Оригинал</figcaption></figure>
 <figure><canvas data-squeezed width="320" height="200" aria-label="Фото после k-means"></canvas><figcaption>После k-means</figcaption></figure>
 </div>
 <div class="squeeze-palette" aria-label="Цвета, которые нашёл k-means"></div>
-<p role="status" aria-live="polite">Выберите фото, и здесь появится результат.</p>
+<p role="status" aria-live="polite">Загружаю пример…</p>
 </div>
 
 <script src="assets/photo-squeeze.js" defer></script>

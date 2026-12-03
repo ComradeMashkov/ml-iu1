@@ -117,6 +117,7 @@ project:
     - assets/generated/nov20/word-game.js
     - assets/color-lab.js
     - assets/photo-squeeze.js
+    - assets/squeeze-example.jpg
     - assets/generated/dec04/cathedral.js
     - assets/generated/oct23/s7-net.js
     - assets/vendor/katex/**

@@ -15,7 +15,7 @@ SOURCE_RULES = [
     r"lectures/(?:index|L00-engineering-ml|L01-how-models-learn|L02-linear-regression|L03-neural-networks|L04-expected-error|L05-what-the-model-sees|L06-clustering)\.qmd",
     r"seminars/(?:index|S01-first-classifier|S02-sensor-data-pipeline|S03-gradient-descent|S04-model-evaluation|S05-linear-regression|S06-regression-limits|S07-neurons-and-nonlinearity|S08-csgo-forecast|S09-rare-class|S10-trees-and-forests|S11-moscow-rent|S12-find-the-film|S13-moscow-districts|S14-kmeans-cathedral)\.qmd",
     r"project/_[a-z-]+\.md",
-    r"assets/(?:rk1-tickets\.pdf|logo\.svg|references\.bib|next-class\.js|slides-layout\.js|drawing-quiz\.js|net-lab\.js|record-lab\.js|word-game\.js|color-lab\.js|photo-squeeze\.js)",
+    r"assets/(?:rk1-tickets\.pdf|logo\.svg|references\.bib|next-class\.js|slides-layout\.js|drawing-quiz\.js|net-lab\.js|record-lab\.js|word-game\.js|color-lab\.js|photo-squeeze\.js|squeeze-example\.jpg)",
     r"assets/seminar-python(?:\.js|-worker\.mjs)",
     r"assets/theme/[a-z0-9-]+\.scss",
     r"assets/generated/(?:intro|sep25|oct09|oct23)/[a-z0-9-]+\.svg",
