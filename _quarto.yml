@@ -14,6 +14,7 @@ project:
     - "lectures/L03-neural-networks.qmd"
     - "lectures/L04-expected-error.qmd"
     - "lectures/L05-what-the-model-sees.qmd"
+    - "lectures/L06-clustering.qmd"
     - "seminars/index.qmd"
     - "seminars/S01-first-classifier.qmd"
     - "seminars/S02-sensor-data-pipeline.qmd"
@@ -27,12 +28,15 @@ project:
     - "seminars/S10-trees-and-forests.qmd"
     - "seminars/S11-moscow-rent.qmd"
     - "seminars/S12-find-the-film.qmd"
+    - "seminars/S13-moscow-districts.qmd"
+    - "seminars/S14-kmeans-cathedral.qmd"
     - "!lectures/L00-speaker-script.md"
     - "!lectures/L01-speaker-script.md"
     - "!lectures/L02-speaker-script.md"
     - "!lectures/L03-speaker-script.md"
     - "!lectures/L04-speaker-script.md"
     - "!lectures/L05-speaker-script.md"
+    - "!lectures/L06-speaker-script.md"
     - "!seminars/S01-speaker-script.md"
     - "!seminars/S02-speaker-script.md"
     - "!seminars/S03-speaker-script.md"
@@ -45,6 +49,8 @@ project:
     - "!seminars/S10-speaker-script.md"
     - "!seminars/S11-speaker-script.md"
     - "!seminars/S12-speaker-script.md"
+    - "!seminars/S13-speaker-script.md"
+    - "!seminars/S14-speaker-script.md"
   resources:
     - "!teaching/**"
     - "!**/*-speaker-script.*"
@@ -67,6 +73,8 @@ project:
     - starter/notebooks/S10-live-coding.ipynb
     - starter/notebooks/S11-live-coding.ipynb
     - starter/notebooks/S12-live-coding.ipynb
+    - starter/notebooks/S13-live-coding.ipynb
+    - starter/notebooks/S14-live-coding.ipynb
     - starter/notebooks/solutions/S01-complete.ipynb
     - starter/notebooks/solutions/S02-complete.ipynb
     - starter/notebooks/solutions/S03-complete.ipynb
@@ -79,6 +87,8 @@ project:
     - starter/notebooks/solutions/S10-complete.ipynb
     - starter/notebooks/solutions/S11-complete.ipynb
     - starter/notebooks/solutions/S12-complete.ipynb
+    - starter/notebooks/solutions/S13-complete.ipynb
+    - starter/notebooks/solutions/S14-complete.ipynb
     - starter/lessons/s03.py
     - starter/lessons/s04.py
     - starter/lessons/s05.py
@@ -89,6 +99,8 @@ project:
     - starter/lessons/s10.py
     - starter/lessons/s11.py
     - starter/lessons/s12.py
+    - starter/lessons/s13.py
+    - starter/lessons/s14.py
     - starter/lessons/s01.py
     - starter/lessons/s02.py
     - starter/data/**
@@ -103,6 +115,8 @@ project:
     - assets/generated/nov06/smb.js
     - assets/word-game.js
     - assets/generated/nov20/word-game.js
+    - assets/color-lab.js
+    - assets/generated/dec04/cathedral.js
     - assets/generated/oct23/s7-net.js
     - assets/vendor/katex/**
     - assets/vendor/pyodide/**
@@ -161,6 +175,7 @@ format:
     theme:
       - cosmo
       - assets/theme/custom.scss
+      - assets/theme/newyear.scss
     include-in-header:
       - text: |
           <link rel="preconnect" href="https://fonts.googleapis.com">

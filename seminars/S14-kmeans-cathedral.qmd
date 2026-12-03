@@ -1,0 +1,338 @@
+---
+title: 'k-means своими руками: собор в 4 цветах'
+subtitle: 'Семинар 14'
+author: "Машков И. И. · кафедра ИУ-1"
+date: "2026-12-04"
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [default, ../assets/theme/slides.scss, ../assets/theme/oct23.scss, ../assets/theme/nov06.scss, ../assets/theme/nov20.scss, ../assets/theme/dec04.scss]
+    html-math-method:
+      method: katex
+      url: ../assets/vendor/katex/
+    width: 1280
+    height: 720
+    margin: 0.04
+    center: true
+    slide-number: c/t
+    show-slide-number: all
+    transition: none
+    footer: "Машинное обучение · ИУ-1 · S14"
+    chalkboard: true
+    include-in-header:
+      - text: |
+          <script src="../assets/slides-layout.js" defer></script>
+          <script src="../assets/seminar-python.js" defer></script>
+---
+
+## Собор в числах {#s14-02}
+
+![](../assets/generated/dec04/original.png){height=250 fig-alt="Собор Василия Блаженного, 240 × 222 пикселя"}
+
+| | R | G | B |
+|---|:-:|:-:|:-:|
+| небо, строка 10, столбец 20 | 90 | 141 | 233 |
+| кирпич, строка 135, столбец 89 | 227 | 154 | 130 |
+
+Фото: массив $222\times240\times3$ → таблица $53\,280\times3$.
+
+[Данные: фото собора Василия Блаженного (Юрий Д.К., Wikimedia Commons, CC BY 4.0), 240 × 222 = 53 280 пикселей]{.given}
+
+## C01 · Собор в числах {#s14-c01-1 .notebook-slide}
+
+```{=html}
+<form class="seminar-python" data-lesson="S14">
+  <script type="application/json">"from pathlib import Path\n\nimport numpy as np\nfrom sklearn.cluster import KMeans\n\nfolder = Path.cwd()\nwhile folder.name in (\"notebooks\", \"solutions\"):\n    folder = folder.parent\nif folder.name != \"starter\":\n    folder = folder / \"starter\"\nphoto = np.load(folder / \"data/cathedral.npz\")[\"pixels\"]\npixels = photo.reshape(-1, 3).astype(float)\nprint(\"Фото:\", photo.shape)\nprint(\"Пикселей:\", len(pixels))\nprint(\"Разных цветов:\", len(np.unique(pixels, axis=0)))\nprint(\"Небо:\", photo[10, 20], \"кирпич:\", photo[135, 89])"</script>
+  <textarea aria-label="Код Python" spellcheck="false" autocapitalize="off" autocomplete="off" translate="no">from pathlib import Path
+
+import numpy as np
+from sklearn.cluster import KMeans
+
+folder = Path.cwd()
+while folder.name in (&quot;notebooks&quot;, &quot;solutions&quot;):
+    folder = folder.parent
+if folder.name != &quot;starter&quot;:
+    folder = folder / &quot;starter&quot;
+photo = np.load(folder / &quot;data/cathedral.npz&quot;)[&quot;pixels&quot;]
+pixels = photo.reshape(-1, 3).astype(float)
+print(&quot;Фото:&quot;, photo.shape)
+print(&quot;Пикселей:&quot;, len(pixels))
+print(&quot;Разных цветов:&quot;, len(np.unique(pixels, axis=0)))
+print(&quot;Небо:&quot;, photo[10, 20], &quot;кирпич:&quot;, photo[135, 89])</textarea>
+  <div class="seminar-python-controls">
+    <button type="submit" data-run>Запустить</button>
+    <button type="button" data-stop hidden>Остановить</button>
+    <button type="button" data-original>Подставить решение</button>
+    <span role="status"></span>
+  </div>
+  <pre aria-label="Вывод Python" aria-live="polite"></pre>
+  <details>
+    <summary>Сохранённый вывод</summary>
+    <pre>Фото: (222, 240, 3)
+Пикселей: 53280
+Разных цветов: 28808
+Небо: [ 90 141 233] кирпич: [227 154 130]</pre>
+  </details>
+</form>
+```
+
+## Палитра вручную {#s14-03}
+
+Палитра: белый (255, 255, 255), синий (0, 0, 255), красный (255, 0, 0), чёрный (0, 0, 0).
+
+**Получится ли промах меньше, чем 91,6 у одного среднего цвета?**
+
+::: {.fragment}
+| | белый | синий | красный | чёрный |
+|---|:-:|:-:|:-:|:-:|
+| пикселей | 18 070 | 22 197 | 3 996 | 9 017 |
+
+Промах **160,4**: хуже одного среднего цвета.
+:::
+
+Соревнование: подберите свои 4 цвета с промахом меньше. Рекорд k-means: **32,9**.
+
+[Данные: фото собора Василия Блаженного (Юрий Д.К., Wikimedia Commons, CC BY 4.0), 240 × 222 = 53 280 пикселей; промах: $\sqrt{J/n}$]{.given}
+
+## C02 · Палитра вручную {#s14-c02-1 .notebook-slide}
+
+```{=html}
+<form class="seminar-python" data-lesson="S14">
+  <script type="application/json">"def nearest(pixels, centers):\n    distance = ((pixels[:, None, :] - centers[None, :, :]) ** 2).sum(axis=2)\n    return distance.argmin(axis=1)\n\n\ndef miss(pixels, centers, group):\n    return float(np.sqrt(((pixels - centers[group]) ** 2).sum(axis=1).mean()))\n\n\ncenters = np.array([[255, 255, 255], [0, 0, 255], [255, 0, 0], [0, 0, 0]], dtype=float)\ngroup = nearest(pixels, centers)\nprint(\"Пикселей у цветов:\", np.bincount(group, minlength=4))\nprint(\"Средний промах:\", round(miss(pixels, centers, group), 1))"</script>
+  <textarea aria-label="Код Python" spellcheck="false" autocapitalize="off" autocomplete="off" translate="no"></textarea>
+  <div class="seminar-python-controls">
+    <button type="submit" data-run>Запустить</button>
+    <button type="button" data-stop hidden>Остановить</button>
+    <button type="button" data-original>Подставить решение</button>
+    <span role="status"></span>
+  </div>
+  <pre aria-label="Вывод Python" aria-live="polite"></pre>
+  <details>
+    <summary>Сохранённый вывод</summary>
+    <pre>Пикселей у цветов: [18070 22197  3996  9017]
+Средний промах: 160.4</pre>
+  </details>
+</form>
+```
+
+## Один шаг k-means {#s14-04}
+
+Каждый цвет переезжает в **среднее** своих пикселей, затем пиксели заново выбирают ближайший.
+
+::: {.fragment}
+| | было | стало | пикселей |
+|---|:-:|:-:|:-:|
+| белый | 255, 255, 255 | 162, 168, 180 | 11 813 |
+| синий | 0, 0, 255 | 85, 138, 231 | 26 260 |
+| красный | 255, 0, 0 | 154, 112, 94 | 7 559 |
+| чёрный | 0, 0, 0 | 83, 75, 61 | 7 648 |
+
+Промах: **160,4 → 37,1** за один шаг.
+:::
+
+[Данные: фото собора Василия Блаженного (Юрий Д.К., Wikimedia Commons, CC BY 4.0), 240 × 222 = 53 280 пикселей; промах: $\sqrt{J/n}$]{.given}
+
+## C03 · Один шаг k-means {#s14-c03-1 .notebook-slide}
+
+```{=html}
+<form class="seminar-python" data-lesson="S14">
+  <script type="application/json">"moved = np.array([pixels[group == j].mean(axis=0) for j in range(4)])\ngroup = nearest(pixels, moved)\nprint(\"Новые центры:\", moved.round().astype(int).tolist())\nprint(\"Пикселей у цветов:\", np.bincount(group, minlength=4))\nprint(\"Средний промах:\", round(miss(pixels, moved, group), 1))"</script>
+  <textarea aria-label="Код Python" spellcheck="false" autocapitalize="off" autocomplete="off" translate="no"></textarea>
+  <div class="seminar-python-controls">
+    <button type="submit" data-run>Запустить</button>
+    <button type="button" data-stop hidden>Остановить</button>
+    <button type="button" data-original>Подставить решение</button>
+    <span role="status"></span>
+  </div>
+  <pre aria-label="Вывод Python" aria-live="polite"></pre>
+  <details>
+    <summary>Сохранённый вывод</summary>
+    <pre>Новые центры: [[162, 168, 180], [85, 138, 231], [154, 112, 94], [83, 75, 61]]
+Пикселей у цветов: [11813 26260  7559  7648]
+Средний промах: 37.1</pre>
+  </details>
+</form>
+```
+
+## k-means целиком {#s14-05}
+
+```
+старт: k случайных пикселей
+повторять не больше 50 раз:
+    группы = ближайший центр
+    новые центры = среднее групп
+    если центры не сдвинулись: стоп
+```
+
+::: {.fragment}
+$k=4$, старт 0: **31** шаг, центры (90, 144, 234), (139, 123, 109), (76, 63, 49), (187, 175, 164), промах **32,9**.
+:::
+
+[Данные: фото собора Василия Блаженного (Юрий Д.К., Wikimedia Commons, CC BY 4.0), 240 × 222 = 53 280 пикселей; промах: $\sqrt{J/n}$; k-means из C04: старт из k случайных пикселей, не больше 50 шагов]{.given}
+
+## C04 · k-means целиком {#s14-c04-1 .notebook-slide}
+
+```{=html}
+<form class="seminar-python" data-lesson="S14">
+  <script type="application/json">"def kmeans(pixels, k, seed):\n    centers = pixels[np.random.default_rng(seed).choice(len(pixels), k, replace=False)]\n    for steps in range(1, 51):\n        group = nearest(pixels, centers)\n        new = np.array([pixels[group == j].mean(axis=0) if (group == j).any() else centers[j] for j in range(k)])\n        if np.allclose(new, centers):\n            break\n        centers = new\n    return centers, group, steps\n\n\ncenters, group, steps = kmeans(pixels, 4, 0)\nprint(\"Шагов:\", steps)\nprint(\"Центры:\", centers.round().astype(int).tolist())\nprint(\"Средний промах:\", round(miss(pixels, centers, group), 1))"</script>
+  <textarea aria-label="Код Python" spellcheck="false" autocapitalize="off" autocomplete="off" translate="no"></textarea>
+  <div class="seminar-python-controls">
+    <button type="submit" data-run>Запустить</button>
+    <button type="button" data-stop hidden>Остановить</button>
+    <button type="button" data-original>Подставить решение</button>
+    <span role="status"></span>
+  </div>
+  <pre aria-label="Вывод Python" aria-live="polite"></pre>
+  <details>
+    <summary>Сохранённый вывод</summary>
+    <pre>Шагов: 31
+Центры: [[90, 144, 234], [139, 123, 109], [76, 63, 49], [187, 175, 164]]
+Средний промах: 32.9</pre>
+  </details>
+</form>
+```
+
+## Десять стартов {#s14-06}
+
+Каждый старт даёт свой ответ? Запускаем seed = 0, 1, ..., 9.
+
+::: {.fragment}
+Промахи: 32,9; 32,9; **37,7**; 32,9; 32,9; 32,9; **37,7**; 32,9; **37,7**; **37,7**.
+
+Наименьший промах у **6** стартов из 10. В плохих небо получает 2 цвета, собор 2.
+:::
+
+::: {.columns}
+::: {.column width="50%"}
+![](../assets/generated/dec04/restart0.png){width=260 fig-alt="Хороший старт: одно небо, три цвета на собор"}
+[старт 0: 32,9]{.caption}
+:::
+::: {.column width="50%"}
+![](../assets/generated/dec04/restart2.png){width=260 fig-alt="Плохой старт: два оттенка неба, собор коричневый"}
+[старт 2: 37,7]{.caption}
+:::
+:::
+
+[Данные: фото собора Василия Блаженного (Юрий Д.К., Wikimedia Commons, CC BY 4.0), 240 × 222 = 53 280 пикселей; промах: $\sqrt{J/n}$; k-means из C04: старт из k случайных пикселей, не больше 50 шагов]{.given}
+
+## C05 · Десять стартов {#s14-c05-1 .notebook-slide}
+
+```{=html}
+<form class="seminar-python" data-lesson="S14">
+  <script type="application/json">"misses = []\nfor seed in range(10):\n    centers, group, steps = kmeans(pixels, 4, seed)\n    misses.append(round(miss(pixels, centers, group), 1))\nprint(\"Промахи стартов 0-9:\", misses)\nprint(\"С наименьшим промахом:\", misses.count(min(misses)), \"из 10\")"</script>
+  <textarea aria-label="Код Python" spellcheck="false" autocapitalize="off" autocomplete="off" translate="no"></textarea>
+  <div class="seminar-python-controls">
+    <button type="submit" data-run>Запустить</button>
+    <button type="button" data-stop hidden>Остановить</button>
+    <button type="button" data-original>Подставить решение</button>
+    <span role="status"></span>
+  </div>
+  <pre aria-label="Вывод Python" aria-live="polite"></pre>
+  <details>
+    <summary>Сохранённый вывод</summary>
+    <pre>Промахи стартов 0-9: [32.9, 32.9, 37.7, 32.9, 32.9, 32.9, 37.7, 32.9, 37.7, 37.7]
+С наименьшим промахом: 6 из 10</pre>
+  </details>
+</form>
+```
+
+## Сколько цветов и сколько байт {#s14-07}
+
+Номер одного из $k$ цветов: $\lceil\log_2 k\rceil$ бит. Размер: $\dfrac{n\cdot\text{бит}}{8}+3k$ байт.
+
+| $k$ | 1 | 2 | 4 | 8 | 16 |
+|---|:-:|:-:|:-:|:-:|:-:|
+| промах | 91,6 | 63,7 | 32,9 | 24,8 | 19,4 |
+| байт | 3 | 6 666 | 13 332 | 20 004 | 26 688 |
+
+Без сжатия: $3\cdot53\,280=159\,840$ байт. $k=16$: $53\,280\cdot4/8+48=26\,688$, в **6** раз меньше.
+
+**Какое $k$ взяли бы вы?**
+
+[Данные: фото собора Василия Блаженного (Юрий Д.К., Wikimedia Commons, CC BY 4.0), 240 × 222 = 53 280 пикселей; промах: $\sqrt{J/n}$; k-means из C04: старт из k случайных пикселей, не больше 50 шагов; старт 0]{.given}
+
+## C06 · Сколько цветов и сколько байт {#s14-c06-1 .notebook-slide}
+
+```{=html}
+<form class="seminar-python" data-lesson="S14">
+  <script type="application/json">"for k in (1, 2, 4, 8, 16):\n    centers, group, steps = kmeans(pixels, k, 0)\n    bits = int(np.ceil(np.log2(k)))\n    size = len(pixels) * bits // 8 + 3 * k\n    print(\"k =\", k, \"промах\", round(miss(pixels, centers, group), 1), \"байт\", size)\nprint(\"Без сжатия байт:\", 3 * len(pixels))"</script>
+  <textarea aria-label="Код Python" spellcheck="false" autocapitalize="off" autocomplete="off" translate="no"></textarea>
+  <div class="seminar-python-controls">
+    <button type="submit" data-run>Запустить</button>
+    <button type="button" data-stop hidden>Остановить</button>
+    <button type="button" data-original>Подставить решение</button>
+    <span role="status"></span>
+  </div>
+  <pre aria-label="Вывод Python" aria-live="polite"></pre>
+  <details>
+    <summary>Сохранённый вывод</summary>
+    <pre>k = 1 промах 91.6 байт 3
+k = 2 промах 63.7 байт 6666
+k = 4 промах 32.9 байт 13332
+k = 8 промах 24.8 байт 20004
+k = 16 промах 19.4 байт 26688
+Без сжатия байт: 159840</pre>
+  </details>
+</form>
+```
+
+## Небо против куполов {#s14-08}
+
+| $k$ | цветов неба | зелёных | промах |
+|:-:|:-:|:-:|:-:|
+| 16 | [4]{.fragment} | [0]{.fragment} | 17,9 |
+| 32 | [5]{.fragment} | [2]{.fragment} | 13,3 |
+
+::: {.columns}
+::: {.column width="33%"}
+![](../assets/generated/dec04/domes-original.png){width=260 fig-alt="Купола на оригинале"}
+[оригинал]{.caption}
+:::
+::: {.column width="33%"}
+![](../assets/generated/dec04/domes-sk16.png){width=260 fig-alt="Купола при 16 цветах"}
+[16 цветов]{.caption}
+:::
+::: {.column width="33%"}
+![](../assets/generated/dec04/domes-sk32.png){width=260 fig-alt="Купола при 32 цветах"}
+[32 цвета]{.caption}
+:::
+:::
+
+[Данные: фото собора Василия Блаженного (Юрий Д.К., Wikimedia Commons, CC BY 4.0), 240 × 222 = 53 280 пикселей; промах: $\sqrt{J/n}$; KMeans из scikit-learn, 4 старта k-means++, random_state = 0; небо: B > R + 60 и B > 150; зелёный: G > R + 15 и G > B + 15]{.given}
+
+## C07 · Небо против куполов {#s14-c07-1 .notebook-slide}
+
+```{=html}
+<form class="seminar-python" data-lesson="S14">
+  <script type="application/json">"for k in (16, 32):\n    model = KMeans(k, n_init=4, random_state=0).fit(pixels)\n    c = model.cluster_centers_\n    sky = ((c[:, 2] > c[:, 0] + 60) & (c[:, 2] > 150)).sum()\n    green = ((c[:, 1] > c[:, 0] + 15) & (c[:, 1] > c[:, 2] + 15)).sum()\n    print(\"k =\", k, \"цветов неба:\", sky, \"зелёных:\", green, \"промах:\", round(np.sqrt(model.inertia_ / len(pixels)), 1))"</script>
+  <textarea aria-label="Код Python" spellcheck="false" autocapitalize="off" autocomplete="off" translate="no"></textarea>
+  <div class="seminar-python-controls">
+    <button type="submit" data-run>Запустить</button>
+    <button type="button" data-stop hidden>Остановить</button>
+    <button type="button" data-original>Подставить решение</button>
+    <span role="status"></span>
+  </div>
+  <pre aria-label="Вывод Python" aria-live="polite"></pre>
+  <details>
+    <summary>Сохранённый вывод</summary>
+    <pre>k = 16 цветов неба: 4 зелёных: 0 промах: 17.9
+k = 32 цветов неба: 5 зелёных: 2 промах: 13.3</pre>
+  </details>
+</form>
+```
+
+## С наступающим! {#s14-09}
+
+| Занятие | Что сделали |
+|---|---|
+| L6 | k-means на фото, масштаб признаков, дерево районов |
+| S13 | районы Москвы: без масштаба 123 района в одной группе, после четыре понятные группы |
+| S14 | k-means своими руками: 9 строк, промах 160,4 → 32,9 |
+
+**18 декабря**: зачёт и консультация.
+
+::: {.fragment}
+### С наступающим Новым годом! 🎄
+
+Пусть в новом году всё сходится за несколько шагов, а локальные минимумы обходят стороной.
+:::

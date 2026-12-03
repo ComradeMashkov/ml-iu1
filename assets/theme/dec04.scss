@@ -1,0 +1,48 @@
+/*-- scss:rules --*/
+.reveal .photo-quiz-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5em; }
+.reveal .photo-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .2em;
+  padding: .25em;
+  border: 3px solid transparent;
+  border-radius: 8px;
+  background: white;
+  font: inherit;
+  font-size: .6em;
+  cursor: pointer;
+}
+.reveal .photo-tile img { width: 100%; margin: 0; image-rendering: auto; }
+.reveal .photo-tile:hover, .reveal .photo-tile[aria-pressed="true"] { border-color: #215caf; }
+.reveal .photo-tile.is-original { border-color: #2f8f5b; font-weight: 700; }
+.reveal .photo-tile:focus-visible { outline: 3px solid #20232a; outline-offset: 3px; }
+.reveal .photo-quiz-status { font-size: .7em; min-height: 1.4em; margin: .3em 0; }
+
+.reveal .color-lab { display: flex; gap: 1em; align-items: center; justify-content: center; }
+.reveal .color-lab canvas { width: 360px; height: 333px; border-radius: 6px; }
+.reveal .color-lab-controls { font-size: .65em; max-width: 26em; text-align: left; }
+.reveal .color-lab-controls [role=group] { display: flex; flex-wrap: wrap; gap: .3em; margin-bottom: .4em; }
+.reveal .color-lab button {
+  font: inherit;
+  padding: .25em .6em;
+  border: 2px solid #215caf;
+  border-radius: 6px;
+  background: white;
+  color: #215caf;
+  cursor: pointer;
+}
+.reveal .color-lab button[aria-pressed="true"], .reveal .color-lab button:hover { background: #215caf; color: white; }
+.reveal .color-lab button:focus-visible { outline: 3px solid #20232a; outline-offset: 3px; }
+.reveal .color-lab-palette { display: flex; flex-wrap: wrap; gap: 3px; min-height: 1.2em; margin: .5em 0 .2em; }
+.reveal .color-lab-palette span { width: 1.4em; height: 1.2em; border-radius: 3px; border: 1px solid #8796a8; }
+.reveal .color-lab-status { min-height: 2.6em; margin: 0; }
+.reveal .swatch {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: .3em;
+  vertical-align: -.1em;
+  border: 1px solid #8796a8;
+  border-radius: 3px;
+}

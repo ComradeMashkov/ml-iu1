@@ -1,0 +1,74 @@
+/*-- scss:defaults --*/
+$ny-red:   #C0362C;
+$ny-green: #2F7D4F;
+$ny-gold:  #D9A21B;
+$ny-night: #17305C;
+
+/*-- scss:rules --*/
+// Новогодняя версия сайта (декабрь 2026). Чтобы вернуть обычный вид, уберите этот файл из _quarto.yml.
+
+// Гирлянда под навбаром
+.navbar { position: relative; overflow: visible; }
+.navbar::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -7px; height: 12px; pointer-events: none;
+  background:
+    radial-gradient(circle at 12px 7px, $ny-red 3.5px, transparent 4.5px) 0 0 / 96px 12px repeat-x,
+    radial-gradient(circle at 36px 7px, $ny-gold 3.5px, transparent 4.5px) 0 0 / 96px 12px repeat-x,
+    radial-gradient(circle at 60px 7px, $ny-green 3.5px, transparent 4.5px) 0 0 / 96px 12px repeat-x,
+    radial-gradient(circle at 84px 7px, #2E6FD0 3.5px, transparent 4.5px) 0 0 / 96px 12px repeat-x;
+  animation: ny-twinkle 2.4s ease-in-out infinite alternate;
+}
+@keyframes ny-twinkle { from { opacity: .55; } to { opacity: 1; } }
+
+// Снег поверх страницы: точки не перехватывают клики
+body::before {
+  content: ""; position: fixed; inset: -200px 0 0 0; z-index: 2000; pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(#9db7dd, .55) 1.6px, transparent 2.4px),
+    radial-gradient(circle, rgba(#9db7dd, .4) 1.1px, transparent 1.9px),
+    radial-gradient(circle, rgba(#9db7dd, .3) 2.2px, transparent 3px);
+  background-size: 180px 180px, 120px 120px, 260px 260px;
+  background-position: 0 0, 40px 60px, 130px 20px;
+  animation: ny-snow 18s linear infinite;
+}
+@keyframes ny-snow {
+  to { background-position: 30px 180px, 10px 300px, 160px 280px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before, .navbar::after { animation: none; }
+}
+@media print { body::before, .navbar::after { display: none; } }
+
+// Шапка главной: зимняя ночь
+.masthead {
+  position: relative; overflow: hidden;
+  background:
+    radial-gradient(circle at 88% 18%, rgba($ny-gold, .35), transparent 30%),
+    radial-gradient(circle at 10% 110%, rgba(#fff, .18), transparent 45%),
+    linear-gradient(160deg, $ny-night, #2B4F8E 70%, #3C69B0) !important;
+  border: 0 !important; color: #fff;
+}
+.masthead h1, .masthead .course-id { color: #fff !important; }
+.masthead::after {
+  content: "❄ ✦ ❄"; position: absolute; right: 1.4rem; bottom: .9rem;
+  font-size: 1.4rem; letter-spacing: .5rem; color: rgba(#fff, .55);
+}
+.masthead .ny-greeting {
+  display: inline-block; margin-top: .6rem; padding: .25rem .75rem; border-radius: 999px;
+  background: rgba(#fff, .14); border: 1px solid rgba(#fff, .3);
+  font-weight: 600; font-size: .95rem; color: #fff;
+}
+
+// Заголовки разделов: тонкая красно-зелёная линия
+h2 { border-bottom: 2px solid transparent;
+     border-image: linear-gradient(90deg, $ny-red, $ny-gold 50%, $ny-green) 1; }
+
+// Плашка зачёта
+.ny-banner {
+  display: flex; align-items: center; gap: 1rem;
+  margin: 0 0 1.8rem; padding: .95rem 1.2rem;
+  border-radius: 10px; border: 1px solid rgba($ny-green, .25); border-left: 4px solid $ny-green;
+  background: linear-gradient(100deg, rgba($ny-green, .1), rgba($ny-gold, .06) 70%);
+}
+.ny-banner .ny-tree { font-size: 1.8rem; line-height: 1; }
+.ny-banner p { margin: 0; line-height: 1.4; }

@@ -3,6 +3,8 @@ import { loadPyodide } from "./vendor/pyodide/pyodide.mjs";
 const dataFiles = {
   S11: ["moscow-rent.csv"],
   S12: ["movies-mini.csv", "movie-clues.csv", "movie-vectors.npz"],
+  S13: ["moscow-districts.csv"],
+  S14: ["cathedral.npz"],
 };
 
 let runtime;
@@ -12,6 +14,8 @@ async function prepare(lesson) {
     indexURL: new URL("./vendor/pyodide/", import.meta.url).href,
   });
   await python.loadPackage("scikit-learn");
+  // Pyodide-only deprecation noise from threadpoolctl when KMeans starts; not part of the lesson output.
+  python.runPython('import warnings; warnings.filterwarnings("ignore", message="JsProxy.as_object_map")');
   python.FS.mkdirTree("/starter/data");
   const dataRoot = new URL("../starter/data/", import.meta.url);
   await Promise.all(dataFiles[lesson].map(async (name) => {
