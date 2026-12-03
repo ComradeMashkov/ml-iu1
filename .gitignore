@@ -13,6 +13,7 @@ _quarto_internal_scss_error.scss
 /lectures/L02-speaker-script.md
 /lectures/L03-speaker-script.md
 /lectures/L04-speaker-script.md
+/lectures/L05-speaker-script.md
 /seminars/S01-speaker-script.md
 /seminars/S02-speaker-script.md
 /seminars/S03-speaker-script.md
@@ -23,6 +24,8 @@ _quarto_internal_scss_error.scss
 /seminars/S08-speaker-script.md
 /seminars/S09-speaker-script.md
 /seminars/S10-speaker-script.md
+/seminars/S11-speaker-script.md
+/seminars/S12-speaker-script.md
 /teaching/
 /lectures/*-speaker-script.pdf
 /seminars/*-speaker-script.pdf
@@ -72,6 +75,7 @@ venv/
 !/assets/generated/nov06/records.png
 !/assets/generated/nov06/histories.png
 !/assets/generated/nov06/split.png
+!/assets/generated/nov20/word-map.png
 /assets/media/*
 !/assets/media/gofman-algorithm-meme.png
 !/assets/media/delivery-helldivers.jpg
@@ -87,4 +91,5 @@ venv/
 /.codex/
 /.agents/
 *.zip
+!/assets/vendor/pyodide/python_stdlib.zip
 *.log

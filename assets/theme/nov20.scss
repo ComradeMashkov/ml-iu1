@@ -1,0 +1,124 @@
+/*-- scss:rules --*/
+.reveal .tokens { display: inline-flex; gap: .15em; vertical-align: middle; }
+.reveal .token {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: .05em .3em;
+  border-radius: 5px;
+  background: #e3ecf8;
+  font-family: "SFMono-Regular", Menlo, monospace;
+  font-size: .85em;
+  line-height: 1.15;
+}
+.reveal .token:nth-child(2n) { background: #f6e6d4; }
+.reveal .token small { font-size: .5em; color: #5a626a; }
+
+.reveal .word-game { font-size: .75em; }
+.reveal .word-game-form { display: flex; gap: .4em; }
+.reveal .word-game input {
+  flex: 1;
+  font: inherit;
+  padding: .25em .5em;
+  border: 2px solid #8796a8;
+  border-radius: 6px;
+}
+.reveal .word-game button {
+  font: inherit;
+  font-size: .8em;
+  padding: .3em .7em;
+  border: 2px solid #215caf;
+  border-radius: 6px;
+  background: white;
+  color: #215caf;
+  cursor: pointer;
+}
+.reveal .word-game button:hover { background: #215caf; color: white; }
+.reveal .word-game :focus-visible { outline: 3px solid #20232a; outline-offset: 3px; }
+.reveal .word-game-status { min-height: 1.4em; margin: .4em 0; }
+.reveal .word-game-list { display: block; list-style: none; margin: 0; padding: 0; }
+.reveal .word-game-list li {
+  display: grid;
+  grid-template-columns: 9em 1fr 4.5em;
+  align-items: center;
+  gap: .5em;
+  margin: .15em 0;
+}
+.reveal .word-game-list .bar { display: block; height: .8em; border-radius: 4px; }
+.reveal .word-game-list .rank-near .bar { background: #2f8f5b; }
+.reveal .word-game-list .rank-mid .bar { background: #d77b26; }
+.reveal .word-game-list .rank-far .bar { background: #b7352d; }
+.reveal .word-game-list .rank { text-align: right; font-variant-numeric: tabular-nums; }
+.reveal .word-game-list .last .word { font-weight: 700; }
+
+// Editable Python on the seminar slides.
+.reveal .seminar-python {
+  width: 100%;
+  text-align: left;
+}
+.reveal .seminar-python textarea,
+.reveal .seminar-python pre {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: .45em .65em;
+  border: 1px solid #a6b3bd;
+  border-radius: 4px;
+  color: #1c2932;
+  background: #f5f7fa;
+  font: 20px/1.28 "Fira Mono", Menlo, monospace;
+  tab-size: 4;
+}
+.reveal .seminar-python textarea {
+  height: 268px;
+  resize: none;
+  white-space: pre;
+  background: #fff;
+}
+.reveal .seminar-python pre {
+  max-height: 176px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.reveal .seminar-python pre:empty,
+.reveal .seminar-python:has(details[open]) > pre {
+  display: none;
+}
+.reveal .seminar-python-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5em;
+  margin: .4em 0;
+  font-size: 19px;
+}
+.reveal .seminar-python button {
+  padding: .3em .6em;
+  border: 1px solid #59798f;
+  border-radius: 4px;
+  color: #214b69;
+  background: #f4f7fa;
+  cursor: pointer;
+  font: inherit;
+}
+.reveal .seminar-python button[data-run]:enabled {
+  color: white;
+  border-color: #215caf;
+  background: #215caf;
+}
+.reveal .seminar-python button:disabled { opacity: .6; cursor: default; }
+.reveal .seminar-python [hidden] { display: none; }
+.reveal .seminar-python textarea:focus-visible,
+.reveal .seminar-python button:focus-visible,
+.reveal .seminar-python summary:focus-visible {
+  outline: 2px solid #215caf;
+  outline-offset: 2px;
+}
+.reveal .seminar-python details {
+  margin-top: .3em;
+  font-size: 17px;
+  color: #394c5d;
+}
+.reveal .seminar-python summary { cursor: pointer; }

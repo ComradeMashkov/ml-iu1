@@ -1,0 +1,326 @@
+---
+title: 'Как назывался тот фильм?'
+subtitle: 'Семинар 12'
+author: "Машков И. И. · кафедра ИУ-1"
+date: "2026-11-20"
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [default, ../assets/theme/slides.scss, ../assets/theme/oct23.scss, ../assets/theme/nov06.scss, ../assets/theme/nov20.scss]
+    html-math-method:
+      method: katex
+      url: ../assets/vendor/katex/
+    width: 1280
+    height: 720
+    margin: 0.04
+    center: true
+    slide-number: c/t
+    show-slide-number: all
+    transition: none
+    footer: "Машинное обучение · ИУ-1 · S12"
+    chalkboard: true
+    include-in-header:
+      - text: |
+          <script src="../assets/slides-layout.js" defer></script>
+          <script src="../assets/seminar-python.js" defer></script>
+---
+
+## Как назывался тот мультфильм? {#s12-02}
+
+Узнайте мультфильм по пересказу:
+
+1. Мышь готовит еду.
+2. Заколдованная принцесса по ночам зеленеет.
+3. Одинокий уборщик влюбился в прилетевшую к нему девушку.
+4. Дом улетел на воздушных шарах.
+
+::: {.fragment}
+«Рататуй» · «Шрек» · «ВАЛЛ-И» · «Вверх»
+
+Человек узнаёт сцену по смыслу. Программе нужно сравнить пересказ с описаниями, в которых **другие слова**.
+:::
+
+[Данные: каталог из 24 мультфильмов, у каждого описание в 2-3 предложения, написанное для семинара; 8 подсказок для разбора и 16 отложенных, к каждой заранее записан один мультфильм]{.given}
+
+## Каталог {#s12-03}
+
+| Название | Описание |
+|---|---|
+| Вверх | Карл привязывает к дому воздушные шары и улетает к водопаду в Южной Америке. На крыльце оказывается скаут Рассел. По пути герои встречают пса с говорящим ошейником. |
+
+Поиск видит **только описание**. Название показываем в выдаче.
+
+[Данные: каталог из 24 мультфильмов, у каждого описание в 2-3 предложения, написанное для семинара; 8 подсказок для разбора и 16 отложенных, к каждой заранее записан один мультфильм]{.given}
+
+## C01 · Каталог мультфильмов {#s12-c01-1 .notebook-slide}
+
+```{=html}
+<form class="seminar-python" data-lesson="S12">
+  <script type="application/json">"import csv\nimport re\nfrom pathlib import Path\n\nimport numpy as np\nfrom sklearn.feature_extraction.text import CountVectorizer\n\nfolder = Path.cwd()\nwhile folder.name in (\"notebooks\", \"solutions\"):\n    folder = folder.parent\nif folder.name != \"starter\":\n    folder = folder / \"starter\"\ndata = folder / \"data\"\n\nwith (data / \"movies-mini.csv\").open(encoding=\"utf-8\") as file:\n    films = list(csv.DictReader(file))\nwith (data / \"movie-clues.csv\").open(encoding=\"utf-8\") as file:\n    clues = list(csv.DictReader(file))\n\ntitles = [film[\"title\"] for film in films]\nplots = [film[\"plot\"] for film in films]\nprint(\"Мультфильмов:\", len(films), \"Подсказок:\", len(clues))\nprint(titles[0], plots[0], sep=\"\\n\")"</script>
+  <textarea aria-label="Код Python" spellcheck="false" autocapitalize="off" autocomplete="off" translate="no">import csv
+import re
+from pathlib import Path
+
+import numpy as np
+from sklearn.feature_extraction.text import CountVectorizer
+
+folder = Path.cwd()
+while folder.name in (&quot;notebooks&quot;, &quot;solutions&quot;):
+    folder = folder.parent
+if folder.name != &quot;starter&quot;:
+    folder = folder / &quot;starter&quot;
+data = folder / &quot;data&quot;
+
+with (data / &quot;movies-mini.csv&quot;).open(encoding=&quot;utf-8&quot;) as file:
+    films = list(csv.DictReader(file))
+with (data / &quot;movie-clues.csv&quot;).open(encoding=&quot;utf-8&quot;) as file:
+    clues = list(csv.DictReader(file))
+
+titles = [film[&quot;title&quot;] for film in films]
+plots = [film[&quot;plot&quot;] for film in films]
+print(&quot;Мультфильмов:&quot;, len(films), &quot;Подсказок:&quot;, len(clues))
+print(titles[0], plots[0], sep=&quot;\n&quot;)</textarea>
+  <div class="seminar-python-controls">
+    <button type="submit" data-run>Запустить</button>
+    <button type="button" data-stop hidden>Остановить</button>
+    <button type="button" data-original>Подставить решение</button>
+    <span role="status"></span>
+  </div>
+  <pre aria-label="Вывод Python" aria-live="polite"></pre>
+  <details>
+    <summary>Сохранённый вывод</summary>
+    <pre>Мультфильмов: 24 Подсказок: 24
+Вверх
+Карл привязывает к дому воздушные шары и улетает к водопаду в Южной Америке. На крыльце оказывается скаут Рассел. По пути герои встречают пса с говорящим ошейником.</pre>
+  </details>
+</form>
+```
+
+## Мешок слов: что совпало {#s12-04}
+
+**Подсказка:** дом улетел **на** воздушных шарах
+
+**«Вверх»:** Карл привязывает к **дому** **воздушные** **шары** и улетает к водопаду в Южной Америке. **На** крыльце оказывается скаут Рассел. …
+
+Общее слово одно: **«на»**.
+
+::: {.fragment}
+| Подсказка | Описание | Для мешка слов |
+|---|---|---|
+| дом | дому | разные столбцы |
+| воздушных | воздушные | разные столбцы |
+| шарах | шары | разные столбцы |
+:::
+
+[Данные: каталог из 24 мультфильмов, у каждого описание в 2-3 предложения, написанное для семинара; 8 подсказок для разбора и 16 отложенных, к каждой заранее записан один мультфильм; мешок слов: 24 описания × 391 разное слово]{.given}
+
+## C02 · Мешок слов: что совпало {#s12-c02-1 .notebook-slide}
+
+```{=html}
+<form class="seminar-python" data-lesson="S12">
+  <script type="application/json">"def words(text):\n    return re.findall(r\"[а-яёa-z0-9]+\", text.lower())\n\n\nbag = CountVectorizer(tokenizer=words, token_pattern=None, lowercase=False)\ncounts = bag.fit_transform(plots).toarray()\nprint(\"Таблица:\", counts.shape)\nquery = \"дом улетел на воздушных шарах\"\nprint(\"Слова подсказки:\", words(query))\nprint(\"Слова «Вверх»:\", words(plots[0]))\nprint(\"Общие:\", sorted(set(words(query)) & set(words(plots[0]))))"</script>
+  <textarea aria-label="Код Python" spellcheck="false" autocapitalize="off" autocomplete="off" translate="no"></textarea>
+  <div class="seminar-python-controls">
+    <button type="submit" data-run>Запустить</button>
+    <button type="button" data-stop hidden>Остановить</button>
+    <button type="button" data-original>Подставить решение</button>
+    <span role="status"></span>
+  </div>
+  <pre aria-label="Вывод Python" aria-live="polite"></pre>
+  <details>
+    <summary>Сохранённый вывод</summary>
+    <pre>Таблица: (24, 391)
+Слова подсказки: [&#x27;дом&#x27;, &#x27;улетел&#x27;, &#x27;на&#x27;, &#x27;воздушных&#x27;, &#x27;шарах&#x27;]
+Слова «Вверх»: [&#x27;карл&#x27;, &#x27;привязывает&#x27;, &#x27;к&#x27;, &#x27;дому&#x27;, &#x27;воздушные&#x27;, &#x27;шары&#x27;, &#x27;и&#x27;, &#x27;улетает&#x27;, &#x27;к&#x27;, &#x27;водопаду&#x27;, &#x27;в&#x27;, &#x27;южной&#x27;, &#x27;америке&#x27;, &#x27;на&#x27;, &#x27;крыльце&#x27;, &#x27;оказывается&#x27;, &#x27;скаут&#x27;, &#x27;рассел&#x27;, &#x27;по&#x27;, &#x27;пути&#x27;, &#x27;герои&#x27;, &#x27;встречают&#x27;, &#x27;пса&#x27;, &#x27;с&#x27;, &#x27;говорящим&#x27;, &#x27;ошейником&#x27;]
+Общие: [&#x27;на&#x27;]</pre>
+  </details>
+</form>
+```
+
+## Почему первым вышел «Мадагаскар» {#s12-05}
+
+Поиск по словам, подсказка «дом улетел на воздушных шарах»: **1. Мадагаскар 0.447** · 2. ВАЛЛ-И · 3. Как приручить дракона · … «Вверх» только 9-й.
+
+От подсказки остался один столбец «на»: $q_\text{на}=1$, $\|q\|=1$.
+
+| Описание | «на» в тексте | $\|d\|^2$ | косинус |
+|---|:-:|:-:|:-:|
+| Вверх | 1 | $24\cdot1^2+2^2=28$ | $\frac{1}{\sqrt{28}}=0.189$ |
+| Мадагаскар | 3 | $23\cdot1^2+2^2+2\cdot3^2=45$ | $\frac{3}{\sqrt{45}}=0.447$ |
+
+«Мадагаскар»: «попадают **на** остров», «смотреть **на** друзей как **на** еду».
+
+[Данные: каталог из 24 мультфильмов, у каждого описание в 2-3 предложения, написанное для семинара; 8 подсказок для разбора и 16 отложенных, к каждой заранее записан один мультфильм; в «Вверх» 24 слова по разу и «к» дважды; в «Мадагаскаре» 23 слова по разу, «лев» дважды, «и» и «на» по три раза]{.given}
+
+## C03 · Поиск по словам {#s12-c03-1 .notebook-slide}
+
+```{=html}
+<form class="seminar-python" data-lesson="S12">
+  <script type="application/json">"def cosines(q, table):\n    dots = table @ q\n    lengths = np.linalg.norm(table, axis=1) * np.linalg.norm(q)\n    return np.divide(dots, lengths, out=np.zeros(len(table)), where=lengths > 0)\n\n\ndef by_words(text):\n    return cosines(bag.transform([text]).toarray()[0], counts)\n\n\ndef top3(scores):\n    best = np.argsort(-scores, kind=\"stable\")[:3]\n    return [(titles[i], round(float(scores[i]), 3)) for i in best if scores[i] > 0]\n\n\nprint(top3(by_words(query)))\nprint(top3(by_words(\"крыса управляла поваром за волосы\")))"</script>
+  <textarea aria-label="Код Python" spellcheck="false" autocapitalize="off" autocomplete="off" translate="no"></textarea>
+  <div class="seminar-python-controls">
+    <button type="submit" data-run>Запустить</button>
+    <button type="button" data-stop hidden>Остановить</button>
+    <button type="button" data-original>Подставить решение</button>
+    <span role="status"></span>
+  </div>
+  <pre aria-label="Вывод Python" aria-live="polite"></pre>
+  <details>
+    <summary>Сохранённый вывод</summary>
+    <pre>[(&#x27;Мадагаскар&#x27;, 0.447), (&#x27;ВАЛЛ-И&#x27;, 0.365), (&#x27;Как приручить дракона&#x27;, 0.224)]
+[(&#x27;Рататуй&#x27;, 0.254), (&#x27;Моана&#x27;, 0.151), (&#x27;Лило и Стич&#x27;, 0.147)]</pre>
+  </details>
+</form>
+```
+
+## Векторы слов {#s12-06}
+
+Мешок слов: «волосы» и «пряди» в разных столбцах, косинус **0**.
+
+Navec, 300 чисел на слово:
+
+| Пара | косинус |
+|---|:-:|
+| волосы, пряди | $\frac{33.99}{6.942\cdot 6.661} = 0.735$ |
+| дом, дому | $\frac{18.85}{5.893\cdot 5.694} = 0.562$ |
+
+Вектор текста: **среднее** векторов его слов.
+
+$$\text{«крыса управляла поваром за волосы»} \to \frac{v_\text{крыса}+v_\text{за}+v_\text{волосы}}{3}$$
+
+«управляла» и «поваром» в словаре нет, их пропускаем.
+
+[Векторы: Navec hudlit из L5, по 300 чисел на слово; в файле 20 142 слова: 20 000 самых частых и слова описаний; вектор текста: среднее векторов его слов]{.given}
+
+## C04 · Векторы слов {#s12-c04-1 .notebook-slide}
+
+```{=html}
+<form class="seminar-python" data-lesson="S12">
+  <script type="application/json">"with np.load(data / \"movie-vectors.npz\") as archive:\n    vectors = dict(zip(archive[\"words\"], archive[\"vectors\"].astype(float)))\n\n\ndef embed(text):\n    found = [vectors[word] for word in words(text) if word in vectors]\n    if not found:\n        return np.zeros(300)\n    return np.mean(found, axis=0)\n\n\nplot_vectors = np.array([embed(plot) for plot in plots])\nprint(\"Слов с векторами:\", len(vectors))\nprint(\"волосы и пряди:\", round(float(cosines(vectors[\"волосы\"], np.array([vectors[\"пряди\"]]))[0]), 3))\nprint(\"дом и дому:\", round(float(cosines(vectors[\"дом\"], np.array([vectors[\"дому\"]]))[0]), 3))"</script>
+  <textarea aria-label="Код Python" spellcheck="false" autocapitalize="off" autocomplete="off" translate="no"></textarea>
+  <div class="seminar-python-controls">
+    <button type="submit" data-run>Запустить</button>
+    <button type="button" data-stop hidden>Остановить</button>
+    <button type="button" data-original>Подставить решение</button>
+    <span role="status"></span>
+  </div>
+  <pre aria-label="Вывод Python" aria-live="polite"></pre>
+  <details>
+    <summary>Сохранённый вывод</summary>
+    <pre>Слов с векторами: 20142
+волосы и пряди: 0.735
+дом и дому: 0.562</pre>
+  </details>
+</form>
+```
+
+## Слова против смысла {#s12-07}
+
+| Подсказка | Первое место по словам | Первое место по смыслу |
+|---|---|---|
+| дом улетел на воздушных шарах | Мадагаскар | ВАЛЛ-И, **Вверх** второй |
+| грызун командует кулинаром | пусто | Рататуй третий |
+| мышь готовит еду | Кунг-фу Панда | **Рататуй** |
+
+[Данные: каталог из 24 мультфильмов, у каждого описание в 2-3 предложения, написанное для семинара; 8 подсказок для разбора и 16 отложенных, к каждой заранее записан один мультфильм; по смыслу: косинус средних векторов Navec]{.given}
+
+## C05 · Слова против смысла {#s12-c05-1 .notebook-slide}
+
+```{=html}
+<form class="seminar-python" data-lesson="S12">
+  <script type="application/json">"def by_meaning(text):\n    return cosines(embed(text), plot_vectors)\n\n\nfor label, text in [(\"дом\", query), (\"грызун\", \"грызун командует кулинаром\"), (\"мышь\", \"мышь готовит еду\")]:\n    print(label, \"слова:\", top3(by_words(text)))\n    print(label, \"смысл:\", top3(by_meaning(text)))"</script>
+  <textarea aria-label="Код Python" spellcheck="false" autocapitalize="off" autocomplete="off" translate="no"></textarea>
+  <div class="seminar-python-controls">
+    <button type="submit" data-run>Запустить</button>
+    <button type="button" data-stop hidden>Остановить</button>
+    <button type="button" data-original>Подставить решение</button>
+    <span role="status"></span>
+  </div>
+  <pre aria-label="Вывод Python" aria-live="polite"></pre>
+  <details>
+    <summary>Сохранённый вывод</summary>
+    <pre>дом слова: [(&#x27;Мадагаскар&#x27;, 0.447), (&#x27;ВАЛЛ-И&#x27;, 0.365), (&#x27;Как приручить дракона&#x27;, 0.224)]
+дом смысл: [(&#x27;ВАЛЛ-И&#x27;, 0.598), (&#x27;Вверх&#x27;, 0.592), (&#x27;Душа&#x27;, 0.582)]
+грызун слова: []
+грызун смысл: [(&#x27;Как приручить дракона&#x27;, 0.25), (&#x27;Город героев&#x27;, 0.242), (&#x27;Рататуй&#x27;, 0.196)]
+мышь слова: [(&#x27;Кунг-фу Панда&#x27;, 0.141), (&#x27;Унесённые призраками&#x27;, 0.129), (&#x27;Рататуй&#x27;, 0.127)]
+мышь смысл: [(&#x27;Рататуй&#x27;, 0.593), (&#x27;Унесённые призраками&#x27;, 0.513), (&#x27;Мадагаскар&#x27;, 0.479)]</pre>
+  </details>
+</form>
+```
+
+## Проверка на 16 подсказках {#s12-08}
+
+| | По словам | По смыслу |
+|---|:-:|:-:|
+| нужный мультфильм первый | 3 из 16 | **5 из 16** |
+| нужный мультфильм в первой тройке | 4 из 16 | **9 из 16** |
+
+::: {.fragment}
+Где смысл проиграл: «отец ищет рыбку, которую забрали люди». По словам «В поисках Немо» первый, по смыслу последний, 24-й.
+
+«рыбку» нет в словаре, а «отец», «ищет», «которую», «люди» есть почти в любом сюжете. Среднее таких слов ни на что конкретное не похоже.
+:::
+
+[Данные: каталог из 24 мультфильмов, у каждого описание в 2-3 предложения, написанное для семинара; 8 подсказок для разбора и 16 отложенных, к каждой заранее записан один мультфильм]{.given}
+
+## C06 · Проверка на 16 подсказках {#s12-c06-1 .notebook-slide}
+
+```{=html}
+<form class="seminar-python" data-lesson="S12">
+  <script type="application/json">"def place(scores, title):\n    order = [titles[i] for i in np.argsort(-scores, kind=\"stable\") if scores[i] > 0]\n    if title in order:\n        return order.index(title) + 1\n    return None\n\n\ntitle_of = {film[\"film_id\"]: film[\"title\"] for film in films}\nresults = {}\nfor clue in clues:\n    if clue[\"part\"] == \"test\":\n        title = title_of[clue[\"film_id\"]]\n        results[title] = [place(by_words(clue[\"query\"]), title), place(by_meaning(clue[\"query\"]), title)]\n\nfor column, method in enumerate([\"слова\", \"смысл\"]):\n    places = [pair[column] for pair in results.values()]\n    first = places.count(1)\n    top = sum(number is not None and number \u003c= 3 for number in places)\n    print(method, \"первое место:\", first, \"из 16, в тройке:\", top, \"из 16\")\nprint(\"В поисках Немо, места по словам и по смыслу:\", results[\"В поисках Немо\"])"</script>
+  <textarea aria-label="Код Python" spellcheck="false" autocapitalize="off" autocomplete="off" translate="no"></textarea>
+  <div class="seminar-python-controls">
+    <button type="submit" data-run>Запустить</button>
+    <button type="button" data-stop hidden>Остановить</button>
+    <button type="button" data-original>Подставить решение</button>
+    <span role="status"></span>
+  </div>
+  <pre aria-label="Вывод Python" aria-live="polite"></pre>
+  <details>
+    <summary>Сохранённый вывод</summary>
+    <pre>слова первое место: 3 из 16, в тройке: 4 из 16
+смысл первое место: 5 из 16, в тройке: 9 из 16
+В поисках Немо, места по словам и по смыслу: [1, 24]</pre>
+  </details>
+</form>
+```
+
+## Ваша подсказка {#s12-09}
+
+«робот растит гусёнка»
+
+| | Первое место | Второе | Третье |
+|---|---|---|---|
+| по словам | **Дикий робот** | Город героев | ВАЛЛ-И |
+| по смыслу | **Дикий робот** | ВАЛЛ-И | Город героев |
+
+Перескажите сцену из каталога своими словами. Сосед угадывает мультфильм, потом проверяете поиск.
+
+::: {.fragment}
+Мешок слов находит, когда совпали **слова**. Векторы слов находят, когда совпал **смысл**, но среднее размывает главное слово.
+:::
+
+[Векторы: Navec hudlit из L5, по 300 чисел на слово; в файле 20 142 слова: 20 000 самых частых и слова описаний; вектор текста: среднее векторов его слов]{.given}
+
+## C07 · Ваша подсказка {#s12-c07-1 .notebook-slide}
+
+```{=html}
+<form class="seminar-python" data-lesson="S12">
+  <script type="application/json">"mine = \"робот растит гусёнка\"\nprint(\"слова:\", top3(by_words(mine)))\nprint(\"смысл:\", top3(by_meaning(mine)))\nprint(\"Нет вектора:\", [word for word in words(mine) if word not in vectors])"</script>
+  <textarea aria-label="Код Python" spellcheck="false" autocapitalize="off" autocomplete="off" translate="no"></textarea>
+  <div class="seminar-python-controls">
+    <button type="submit" data-run>Запустить</button>
+    <button type="button" data-stop hidden>Остановить</button>
+    <button type="button" data-original>Подставить решение</button>
+    <span role="status"></span>
+  </div>
+  <pre aria-label="Вывод Python" aria-live="polite"></pre>
+  <details>
+    <summary>Сохранённый вывод</summary>
+    <pre>слова: [(&#x27;Дикий робот&#x27;, 0.369), (&#x27;Город героев&#x27;, 0.129), (&#x27;ВАЛЛ-И&#x27;, 0.105)]
+смысл: [(&#x27;Дикий робот&#x27;, 0.418), (&#x27;ВАЛЛ-И&#x27;, 0.325), (&#x27;Город героев&#x27;, 0.292)]
+Нет вектора: [&#x27;гусёнка&#x27;]</pre>
+  </details>
+</form>
+```

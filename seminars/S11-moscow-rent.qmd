@@ -1,0 +1,314 @@
+---
+title: 'Сколько стоит однушка в Москве'
+subtitle: 'Семинар 11'
+author: "Машков И. И. · кафедра ИУ-1"
+date: "2026-11-20"
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [default, ../assets/theme/slides.scss, ../assets/theme/oct23.scss, ../assets/theme/nov06.scss, ../assets/theme/nov20.scss]
+    html-math-method:
+      method: katex
+      url: ../assets/vendor/katex/
+    width: 1280
+    height: 720
+    margin: 0.04
+    center: true
+    slide-number: c/t
+    show-slide-number: all
+    transition: none
+    footer: "Машинное обучение · ИУ-1 · S11"
+    chalkboard: true
+    include-in-header:
+      - text: |
+          <script src="../assets/slides-layout.js" defer></script>
+          <script src="../assets/seminar-python.js" defer></script>
+---
+
+## Какая однушка дороже? {#s11-02}
+
+Аренда однушки в месяц. В каждой паре районы на одинаковом расстоянии от центра. **Где дороже?**
+
+| До центра | Район А | | Район Б | |
+|---|---|:-:|---|:-:|
+| 7 км | Хорошёвский | [**86** тыс. ₽]{.fragment fragment-index=1} | Нижегородский | [54 тыс. ₽]{.fragment fragment-index=1} |
+| 13 км | Тропарёво-Никулино | [**69** тыс. ₽]{.fragment fragment-index=1} | Вешняки | [45 тыс. ₽]{.fragment fragment-index=1} |
+| 21 км | Куркино | [**61** тыс. ₽]{.fragment fragment-index=1} | Некрасовка | [45 тыс. ₽]{.fragment fragment-index=1} |
+
+::: {.fragment fragment-index=2}
+Правило «чем дальше от центра, тем дешевле» каждой паре даёт почти одинаковые цены.
+:::
+
+[Данные: ЦИАН, 2025 год; типичная аренда однушки на участке около 500 × 500 м, тыс. ₽ в месяц; цена района: средняя по его участкам train, в Хорошёвском их 23]{.given}
+
+## Таблица аренды {#s11-03}
+
+| Столбец | Что в нём | Строка Арбата |
+|---|---|---|
+| district | район | Арбат |
+| km | расстояние до центра, км | 1.3 |
+| rent | типичная аренда однушки, тыс. ₽ | 100.0 |
+| split | train или test | train |
+
+Модель учится на **train**, ошибку проверяем на **test**: на участках, которых она не видела.
+
+[Данные: ЦИАН, 2025 год; Москва разбита на участки около 500 × 500 м; аренда: медиана объявлений однушек на участке, тыс. ₽ в месяц; 2942 участка в 132 районах; train 2161, test 781]{.given}
+
+## C01 · Читаем таблицу аренды {#s11-c01-1 .notebook-slide}
+
+```{=html}
+<form class="seminar-python" data-lesson="S11">
+  <script type="application/json">"import csv\nfrom pathlib import Path\n\nimport numpy as np\nfrom sklearn.linear_model import LinearRegression\n\nfolder = Path.cwd()\nwhile folder.name in (\"notebooks\", \"solutions\"):\n    folder = folder.parent\nif folder.name != \"starter\":\n    folder = folder / \"starter\"\nwith (folder / \"data/moscow-rent.csv\").open(encoding=\"utf-8\") as file:\n    rows = list(csv.DictReader(file))\n\ndistrict = np.array([row[\"district\"] for row in rows])\nkm = np.array([float(row[\"km\"]) for row in rows])\nrent = np.array([float(row[\"rent\"]) for row in rows])\ntrain = np.array([row[\"split\"] == \"train\" for row in rows])\ntest = ~train\nprint(\"Участков:\", len(rows), \"train:\", train.sum(), \"test:\", test.sum())\nprint(\"Районов:\", len(set(district)))\nprint(next(row for row in rows if row[\"district\"] == \"Арбат\"))"</script>
+  <textarea aria-label="Код Python" spellcheck="false" autocapitalize="off" autocomplete="off" translate="no">import csv
+from pathlib import Path
+
+import numpy as np
+from sklearn.linear_model import LinearRegression
+
+folder = Path.cwd()
+while folder.name in (&quot;notebooks&quot;, &quot;solutions&quot;):
+    folder = folder.parent
+if folder.name != &quot;starter&quot;:
+    folder = folder / &quot;starter&quot;
+with (folder / &quot;data/moscow-rent.csv&quot;).open(encoding=&quot;utf-8&quot;) as file:
+    rows = list(csv.DictReader(file))
+
+district = np.array([row[&quot;district&quot;] for row in rows])
+km = np.array([float(row[&quot;km&quot;]) for row in rows])
+rent = np.array([float(row[&quot;rent&quot;]) for row in rows])
+train = np.array([row[&quot;split&quot;] == &quot;train&quot; for row in rows])
+test = ~train
+print(&quot;Участков:&quot;, len(rows), &quot;train:&quot;, train.sum(), &quot;test:&quot;, test.sum())
+print(&quot;Районов:&quot;, len(set(district)))
+print(next(row for row in rows if row[&quot;district&quot;] == &quot;Арбат&quot;))</textarea>
+  <div class="seminar-python-controls">
+    <button type="submit" data-run>Запустить</button>
+    <button type="button" data-stop hidden>Остановить</button>
+    <button type="button" data-original>Подставить решение</button>
+    <span role="status"></span>
+  </div>
+  <pre aria-label="Вывод Python" aria-live="polite"></pre>
+  <details>
+    <summary>Сохранённый вывод</summary>
+    <pre>Участков: 2942 train: 2161 test: 781
+Районов: 132
+{&#x27;district&#x27;: &#x27;Арбат&#x27;, &#x27;km&#x27;: &#x27;1.3&#x27;, &#x27;rent&#x27;: &#x27;100.0&#x27;, &#x27;split&#x27;: &#x27;train&#x27;, &#x27;cian_cell&#x27;: &#x27;87143&#x27;}</pre>
+  </details>
+</form>
+```
+
+## Среднее и прямая по километрам {#s11-04}
+
+**Ошибка** на test: $\dfrac{1}{781}\sum_{i \in \text{test}} |\text{прогноз}_i - \text{аренда}_i|$, тыс. ₽.
+
+| Прогноз | Ошибка на test |
+|---|:-:|
+| всем среднее по train, 59.5 | 12.7 |
+| прямая $78.0 - 1.32 \cdot \text{км}$ | **10.8** |
+
+::: {.fragment}
+Вороново, 56 км: $78.0 - 1.32 \cdot 56 = 4.1$ тыс. ₽ в месяц.
+:::
+
+[Данные: ЦИАН, 2025 год; Москва разбита на участки около 500 × 500 м; аренда: медиана объявлений однушек на участке, тыс. ₽ в месяц; 2942 участка в 132 районах; train 2161, test 781]{.given}
+
+## C02 · Среднее и прямая по километрам {#s11-c02-1 .notebook-slide}
+
+```{=html}
+<form class="seminar-python" data-lesson="S11">
+  <script type="application/json">"def mean_error(predicted):\n    return np.abs(predicted - rent[test]).mean()\n\n\naverage = rent[train].mean()\nprint(\"Средняя аренда train:\", round(average, 1))\nprint(\"Ошибка среднего:\", round(mean_error(average), 1))\n\nline = LinearRegression()\nline.fit(km[train].reshape(-1, 1), rent[train])\nprint(\"b:\", round(line.intercept_, 1), \"w:\", round(line.coef_[0], 2))\nprint(\"Ошибка прямой:\", round(mean_error(line.predict(km[test].reshape(-1, 1))), 1))\nprint(\"56 км от центра:\", round(line.predict([[56]])[0], 1))"</script>
+  <textarea aria-label="Код Python" spellcheck="false" autocapitalize="off" autocomplete="off" translate="no"></textarea>
+  <div class="seminar-python-controls">
+    <button type="submit" data-run>Запустить</button>
+    <button type="button" data-stop hidden>Остановить</button>
+    <button type="button" data-original>Подставить решение</button>
+    <span role="status"></span>
+  </div>
+  <pre aria-label="Вывод Python" aria-live="polite"></pre>
+  <details>
+    <summary>Сохранённый вывод</summary>
+    <pre>Средняя аренда train: 59.5
+Ошибка среднего: 12.7
+b: 78.0 w: -1.32
+Ошибка прямой: 10.8
+56 км от центра: 4.1</pre>
+  </details>
+</form>
+```
+
+## Район номером {#s11-05}
+
+Пронумеруем районы по алфавиту: Академический **0**, Алексеевский **1**, Алтуфьевский **2**, Арбат **3**, … Ясенево **131**.
+
+Обучаем прямую «аренда $= b + w \cdot$ номер».
+
+::: {.fragment}
+| | |
+|---|---|
+| $b$ и $w$ | $58.2 + 0.018 \cdot \text{номер}$ |
+| Арбат | $58.2 + 0.018 \cdot 3 = 58.3$ тыс. ₽ |
+| Ошибка на test | **12.7**, как у среднего |
+
+Номер района как число модели ничего не сказал.
+:::
+
+[Данные: ЦИАН, 2025 год; Москва разбита на участки около 500 × 500 м; аренда: медиана объявлений однушек на участке, тыс. ₽ в месяц; 2942 участка в 132 районах; train 2161, test 781]{.given}
+
+## C03 · Район номером {#s11-c03-1 .notebook-slide}
+
+```{=html}
+<form class="seminar-python" data-lesson="S11">
+  <script type="application/json">"names = sorted(set(district))\nnumber = {name: i for i, name in enumerate(names)}\ncodes = np.array([number[name] for name in district])\nprint(\"Номера:\", names[0], 0, names[1], 1, names[2], 2, names[3], 3)\n\nby_number = LinearRegression()\nby_number.fit(codes[train].reshape(-1, 1), rent[train])\nprint(\"b:\", round(by_number.intercept_, 1), \"w:\", round(by_number.coef_[0], 3))\nprint(\"Ошибка:\", round(mean_error(by_number.predict(codes[test].reshape(-1, 1))), 1))\nprint(\"Арбат:\", round(by_number.predict([[number[\"Арбат\"]]])[0], 1))"</script>
+  <textarea aria-label="Код Python" spellcheck="false" autocapitalize="off" autocomplete="off" translate="no"></textarea>
+  <div class="seminar-python-controls">
+    <button type="submit" data-run>Запустить</button>
+    <button type="button" data-stop hidden>Остановить</button>
+    <button type="button" data-original>Подставить решение</button>
+    <span role="status"></span>
+  </div>
+  <pre aria-label="Вывод Python" aria-live="polite"></pre>
+  <details>
+    <summary>Сохранённый вывод</summary>
+    <pre>Номера: Академический 0 Алексеевский 1 Алтуфьевский 2 Арбат 3
+b: 58.2 w: 0.018
+Ошибка: 12.7
+Арбат: 58.3</pre>
+  </details>
+</form>
+```
+
+## Свой столбец каждому району {#s11-06}
+
+[Опр.]{.definition} **One-hot кодирование**: категория из $K$ вариантов записывается $K$ столбцами; в столбце своей категории 1, в остальных 0.
+
+| Участок | Академический | Алексеевский | … | Арбат | … | Ясенево |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| Арбат, 1.3 км | 0 | 0 | … | **1** | … | 0 |
+
+$\text{прогноз} = w_\text{Акад.}\cdot 0 + \dots + w_\text{Арбат}\cdot 1 + \dots = w_\text{Арбат}$
+
+::: {.fragment}
+Ошибка на test **8.6**. Вес Арбата **115.5**:
+
+$\dfrac{100 + 110 + 115 + 152.5 + 100}{5} = \dfrac{577.5}{5} = 115.5$, среднее его 5 участков train.
+:::
+
+[Данные: ЦИАН, 2025 год; Москва разбита на участки около 500 × 500 м; аренда: медиана объявлений однушек на участке, тыс. ₽ в месяц; 2942 участка в 132 районах; train 2161, test 781; таблица 2942 × 132; регрессия без свободного члена]{.given}
+
+## C04 · Свой столбец каждому району {#s11-c04-1 .notebook-slide}
+
+```{=html}
+<form class="seminar-python" data-lesson="S11">
+  <script type="application/json">"onehot = np.zeros((len(rows), len(names)))\nfor i, code in enumerate(codes):\n    onehot[i, code] = 1\nprint(\"Таблица:\", onehot.shape)\n\nby_district = LinearRegression(fit_intercept=False)\nby_district.fit(onehot[train], rent[train])\nprint(\"Ошибка:\", round(mean_error(by_district.predict(onehot[test])), 1))\nprint(\"Вес Арбата:\", round(by_district.coef_[number[\"Арбат\"]], 1))\nprint(\"Арбат в train:\", rent[train & (district == \"Арбат\")])"</script>
+  <textarea aria-label="Код Python" spellcheck="false" autocapitalize="off" autocomplete="off" translate="no"></textarea>
+  <div class="seminar-python-controls">
+    <button type="submit" data-run>Запустить</button>
+    <button type="button" data-stop hidden>Остановить</button>
+    <button type="button" data-original>Подставить решение</button>
+    <span role="status"></span>
+  </div>
+  <pre aria-label="Вывод Python" aria-live="polite"></pre>
+  <details>
+    <summary>Сохранённый вывод</summary>
+    <pre>Таблица: (2942, 132)
+Ошибка: 8.6
+Вес Арбата: 115.5
+Арбат в train: [100.  110.  115.  152.5 100. ]</pre>
+  </details>
+</form>
+```
+
+## Самые дорогие и дешёвые районы {#s11-07}
+
+| Дороже всего | тыс. ₽ | Дешевле всего | тыс. ₽ |
+|---|:-:|---|:-:|
+| Якиманка | 121.8 | Краснопахорский | 36.4 |
+| Пресненский | 118.5 | Вороново | 33.8 |
+| Арбат | 115.5 | Бекасово | 32.8 |
+
+Вес Арбата посчитан по **5** участкам train, Пресненского по **34**.
+
+Вес района можно прочитать словами: **типичная аренда однушки в этом районе**.
+
+[Данные: ЦИАН, 2025 год; Москва разбита на участки около 500 × 500 м; аренда: медиана объявлений однушек на участке, тыс. ₽ в месяц; 2942 участка в 132 районах; train 2161, test 781; вес района: средняя аренда его участков train]{.given}
+
+## C05 · Читаем веса районов {#s11-c05-1 .notebook-slide}
+
+```{=html}
+<form class="seminar-python" data-lesson="S11">
+  <script type="application/json">"weights = by_district.coef_\norder = np.argsort(-weights)\nfor i in order[:3]:\n    print(\"дорогой:\", names[i], round(weights[i], 1))\nfor i in order[-3:]:\n    print(\"дешёвый:\", names[i], round(weights[i], 1))"</script>
+  <textarea aria-label="Код Python" spellcheck="false" autocapitalize="off" autocomplete="off" translate="no"></textarea>
+  <div class="seminar-python-controls">
+    <button type="submit" data-run>Запустить</button>
+    <button type="button" data-stop hidden>Остановить</button>
+    <button type="button" data-original>Подставить решение</button>
+    <span role="status"></span>
+  </div>
+  <pre aria-label="Вывод Python" aria-live="polite"></pre>
+  <details>
+    <summary>Сохранённый вывод</summary>
+    <pre>дорогой: Якиманка 121.8
+дорогой: Пресненский 118.5
+дорогой: Арбат 115.5
+дешёвый: Краснопахорский 36.4
+дешёвый: Вороново 33.8
+дешёвый: Бекасово 32.8</pre>
+  </details>
+</form>
+```
+
+## Своя однушка {#s11-08}
+
+`estimate(район, км)` печатает прямую по километрам и вес района.
+
+| Запрос | Прямая | Вес района |
+|---|:-:|:-:|
+| Хорошёвский, 6.8 км | 69.0 | **86.2** |
+| Нижегородский, 7.0 км | 68.7 | **53.5** |
+| Москва-Сити, 4.5 км | 72.0 | нет в таблице |
+
+Введите свой район. Названия как в `names`: без слова «район».
+
+[Данные: ЦИАН, 2025 год; Москва разбита на участки около 500 × 500 м; аренда: медиана объявлений однушек на участке, тыс. ₽ в месяц; 2942 участка в 132 районах; train 2161, test 781]{.given}
+
+## C06 · Оцениваем свою однушку {#s11-c06-1 .notebook-slide}
+
+```{=html}
+<form class="seminar-python" data-lesson="S11">
+  <script type="application/json">"def estimate(name, distance):\n    print(name, distance, \"км, прямая:\", round(line.predict([[distance]])[0], 1))\n    if name in number:\n        print(\"  вес района:\", round(weights[number[name]], 1))\n    else:\n        print(\"  такого района нет в таблице\")\n\n\nestimate(\"Хорошёвский\", 6.8)\nestimate(\"Нижегородский\", 7.0)\nestimate(\"Москва-Сити\", 4.5)"</script>
+  <textarea aria-label="Код Python" spellcheck="false" autocapitalize="off" autocomplete="off" translate="no"></textarea>
+  <div class="seminar-python-controls">
+    <button type="submit" data-run>Запустить</button>
+    <button type="button" data-stop hidden>Остановить</button>
+    <button type="button" data-original>Подставить решение</button>
+    <span role="status"></span>
+  </div>
+  <pre aria-label="Вывод Python" aria-live="polite"></pre>
+  <details>
+    <summary>Сохранённый вывод</summary>
+    <pre>Хорошёвский 6.8 км, прямая: 69.0
+  вес района: 86.2
+Нижегородский 7.0 км, прямая: 68.7
+  вес района: 53.5
+Москва-Сити 4.5 км, прямая: 72.0
+  такого района нет в таблице</pre>
+  </details>
+</form>
+```
+
+## Что получилось {#s11-09}
+
+| Что знает модель про участок | Ошибка на test, тыс. ₽ |
+|---|:-:|
+| ничего, всем среднее | 12.7 |
+| номер района по алфавиту | 12.7 |
+| км до центра | 10.8 |
+| район: свой столбец каждому | **8.6** |
+
+Номер категории это не число. Каждой категории свой столбец, и вес столбца читается как её цена.
+
+::: {.fragment}
+Районов 132, столбцов 132. Слов в русском языке сотни тысяч, а в one-hot «кот» так же далёк от «собаки», как от «чайника». В S12 возьмём эмбеддинги.
+:::
+
+[Данные: ЦИАН, 2025 год; Москва разбита на участки около 500 × 500 м; аренда: медиана объявлений однушек на участке, тыс. ₽ в месяц; 2942 участка в 132 районах; train 2161, test 781]{.given}
