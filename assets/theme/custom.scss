@@ -266,3 +266,19 @@ $rk: #C0362C;
 .rk-roster table { max-width: 30rem; }
 .rk-roster td:last-child strong { display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem;
   border-radius: 50%; background: rgba($accent, .1); color: $accent; }
+
+// Home page photo squeeze (assets/photo-squeeze.js).
+.squeeze { margin: 0 0 2rem; padding: 1rem 1.2rem; border-radius: 10px; border: 1px solid rgba(#2F7D4F, .25); }
+.squeeze-controls { display: flex; flex-wrap: wrap; gap: .8rem 1.5rem; align-items: center; }
+.squeeze-pick { cursor: pointer; padding: .4rem .9rem; border-radius: 6px; background: #2F7D4F; color: #fff; font-weight: 500; }
+.squeeze-pick:focus-within { outline: 2px solid #D9A21B; outline-offset: 2px; }
+.squeeze-pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.squeeze-k button { margin-left: .3rem; min-width: 2.4rem; padding: .25rem .5rem; border: 1px solid #b8c4d0; border-radius: 6px; background: #fff; }
+.squeeze-k button[aria-pressed="true"] { background: #0E2238; color: #fff; border-color: #0E2238; }
+.squeeze-pair { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem; }
+.squeeze-pair figure { margin: 0; flex: 1 1 260px; }
+.squeeze-pair canvas { width: 100%; height: auto; border-radius: 6px; background: #eef2f6; }
+.squeeze-pair figcaption { font-size: .85rem; color: #5a6b7b; }
+.squeeze-palette { display: flex; flex-wrap: wrap; gap: 4px; margin-top: .6rem; min-height: 22px; }
+.squeeze-palette span { width: 22px; height: 22px; border-radius: 4px; border: 1px solid rgba(0, 0, 0, .15); }
+.squeeze [role=status] { margin: .5rem 0 0; font-size: .95rem; }
