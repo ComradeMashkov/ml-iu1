@@ -138,7 +138,7 @@ project:
     browser: true
 
 website:
-  title: "Машинное обучение · ИУ-1"
+  title: "Машинное обучение · П-1"
   description: "Машинное обучение на понятных примерах: регрессия, нейросети, деревья, текстовые признаки и кластеризация."
   site-url: "https://comrademashkov.github.io/ml-iu1/"
   repo-url: "https://github.com/ComradeMashkov/ml-iu1"
@@ -148,7 +148,7 @@ website:
   navbar:
     background: light
     foreground: dark
-    title: "ML · ИУ-1"
+    title: "ML · П-1"
     left:
       - text: "Главная"
         href: index.qmd
@@ -166,8 +166,8 @@ website:
         aria-label: "Исходники курса на GitHub"
   page-footer:
     border: true
-    left: "© 2026 · Машков И.И. · кафедра ИУ-1"
-    center: "Машинное обучение · ИУ-1"
+    left: "© 2026 · Машков И.И. · кафедра П-1"
+    center: "Машинное обучение · П-1"
     right: "Собрано с [Quarto](https://quarto.org)"
 
 format:

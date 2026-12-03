@@ -1,7 +1,7 @@
 ---
 title: 'Стоимость поездки: модель и прогноз'
 subtitle: 'Семинар 6 · полный опыт с признаками цены'
-author: "Машков И. И. · кафедра ИУ-1"
+author: "Машков И. И. · кафедра П-1"
 date: "2026-10-09"
 date-format: "D MMMM YYYY"
 format:
@@ -17,7 +17,7 @@ format:
     slide-number: c/t
     show-slide-number: all
     transition: none
-    footer: "Машинное обучение · ИУ-1 · S6"
+    footer: "Машинное обучение · П-1 · S6"
     chalkboard: true
     include-in-header:
       - text: |

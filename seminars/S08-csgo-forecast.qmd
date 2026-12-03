@@ -1,7 +1,7 @@
 ---
 title: 'Прогноз победы в Counter-Strike'
 subtitle: 'Семинар 8'
-author: "Машков И. И. · кафедра ИУ-1"
+author: "Машков И. И. · кафедра П-1"
 date: "2026-10-23"
 date-format: "D MMMM YYYY"
 format:
@@ -17,7 +17,7 @@ format:
     slide-number: c/t
     show-slide-number: all
     transition: none
-    footer: "Машинное обучение · ИУ-1 · S8"
+    footer: "Машинное обучение · П-1 · S8"
     chalkboard: true
     include-in-header:
       - text: |

@@ -1,7 +1,7 @@
 ---
 title: 'k-means своими руками: собор в 4 цветах'
 subtitle: 'Семинар 14'
-author: "Машков И. И. · кафедра ИУ-1"
+author: "Машков И. И. · кафедра П-1"
 date: "2026-12-04"
 date-format: "D MMMM YYYY"
 format:
@@ -17,7 +17,7 @@ format:
     slide-number: c/t
     show-slide-number: all
     transition: none
-    footer: "Машинное обучение · ИУ-1 · S14"
+    footer: "Машинное обучение · П-1 · S14"
     chalkboard: true
     include-in-header:
       - text: |

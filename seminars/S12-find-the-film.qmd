@@ -1,7 +1,7 @@
 ---
 title: 'Как назывался тот фильм?'
 subtitle: 'Семинар 12'
-author: "Машков И. И. · кафедра ИУ-1"
+author: "Машков И. И. · кафедра П-1"
 date: "2026-11-20"
 date-format: "D MMMM YYYY"
 format:
@@ -17,7 +17,7 @@ format:
     slide-number: c/t
     show-slide-number: all
     transition: none
-    footer: "Машинное обучение · ИУ-1 · S12"
+    footer: "Машинное обучение · П-1 · S12"
     chalkboard: true
     include-in-header:
       - text: |
