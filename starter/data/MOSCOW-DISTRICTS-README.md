@@ -14,9 +14,9 @@
 
 ## Источник и отбор
 
-Те же участки ЦИАН, что в [`moscow-rent.csv`](MOSCOW-RENT-README.md) для S11: набор [ru-real-estate-geo-temporal-clusters](https://huggingface.co/datasets/cianml/ru-real-estate-geo-temporal-clusters), лицензия Apache-2.0; границы районов © участники OpenStreetMap, ODbL. Для каждого участка взяты поля `prices_1_room_50`, `nearest_metro_distance` и `house_year_50`, затем медианы по участкам района. Оставлены районы, где не меньше 5 участков: выпал только Восточный (2 участка).
+Те же участки ЦИАН, что в [`moscow-rent.csv`](MOSCOW-RENT-README.md): набор [ru-real-estate-geo-temporal-clusters](https://huggingface.co/datasets/cianml/ru-real-estate-geo-temporal-clusters), лицензия Apache-2.0; границы районов © участники OpenStreetMap, ODbL. Для каждого участка взяты поля `prices_1_room_50`, `nearest_metro_distance` и `house_year_50`, затем медианы по участкам района. Оставлены районы, где не меньше 5 участков: выпал только Восточный (2 участка).
 
-Границы: внешние контуры районов из той же выгрузки OpenStreetMap (© участники OpenStreetMap, [ODbL](https://opendatacommons.org/licenses/odbl/)), что в S11. Точка контура оставлена, если она дальше 0,001 градуса от предыдущей; координаты округлены до 4 знаков.
+Границы: внешние контуры районов из той же выгрузки OpenStreetMap (© участники OpenStreetMap, [ODbL](https://opendatacommons.org/licenses/odbl/)), по которой участки разнесены по районам в `moscow-rent.csv`. Точка контура оставлена, если она дальше 0,001 градуса от предыдущей; координаты округлены до 4 знаков.
 
 SHA-256 `moscow-districts.csv`: `9d63f81333a618986072cb769a9a7a3684868313340791b78f398d2e401aad4a`.
 
