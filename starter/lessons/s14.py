@@ -30,7 +30,7 @@ with (folder / "data/moscow-districts-map.json").open(encoding="utf-8") as file:
 
 
 def draw_map(colors):
-    fig, axes = plt.subplots(1, 2, figsize=(10, 5))
+    _, axes = plt.subplots(1, 2, figsize=(10, 5))
     for ax in axes:
         for name, color in zip(names, colors):
             for ring in shapes[name]:
