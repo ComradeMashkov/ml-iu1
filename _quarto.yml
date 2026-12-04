@@ -28,8 +28,8 @@ project:
     - "seminars/S10-trees-and-forests.qmd"
     - "seminars/S11-moscow-rent.qmd"
     - "seminars/S12-find-the-film.qmd"
-    - "seminars/S13-moscow-districts.qmd"
-    - "seminars/S14-kmeans-cathedral.qmd"
+    - "seminars/S13-kmeans-cathedral.qmd"
+    - "seminars/S14-moscow-districts.qmd"
     - "!lectures/L00-speaker-script.md"
     - "!lectures/L01-speaker-script.md"
     - "!lectures/L02-speaker-script.md"
@@ -106,8 +106,6 @@ project:
     - starter/data/**
     - assets/next-class.js
     - assets/slides-layout.js
-    - assets/seminar-python.js
-    - assets/seminar-python-worker.mjs
     - assets/rk1-tickets.pdf
     - assets/drawing-quiz.js
     - assets/net-lab.js
@@ -121,7 +119,6 @@ project:
     - assets/generated/dec04/cathedral.js
     - assets/generated/oct23/s7-net.js
     - assets/vendor/katex/**
-    - assets/vendor/pyodide/**
     - starter/configs/first-model.json
     - starter/pyproject.toml
     - starter/src/ml_sau/__init__.py

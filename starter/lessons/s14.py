@@ -1,98 +1,120 @@
-"""k-means своими руками: собор в 4 цветах. Run from starter with a clean Python process."""
+"""Районы Москвы на карте: группы без ответов. Run from starter with a clean Python process."""
 
 # S14-C01
+import csv
+import json
 from pathlib import Path
 
+import matplotlib.pyplot as plt
 import numpy as np
-from sklearn.cluster import KMeans
+from sklearn.cluster import AgglomerativeClustering, KMeans
 
 folder = Path.cwd()
 while folder.name in ("notebooks", "solutions"):
     folder = folder.parent
 if folder.name != "starter":
     folder = folder / "starter"
-photo = np.load(folder / "data/cathedral.npz")["pixels"]
-pixels = photo.reshape(-1, 3).astype(float)
-print("Фото:", photo.shape)
-print("Пикселей:", len(pixels))
-print("Разных цветов:", len(np.unique(pixels, axis=0)))
-print("Небо:", photo[10, 20], "кирпич:", photo[135, 89])
+with (folder / "data/moscow-districts.csv").open(encoding="utf-8") as file:
+    rows = list(csv.DictReader(file))
 
+names = [row["district"] for row in rows]
+X = np.array([[float(row["rent"]), float(row["metro"]), float(row["year"])] for row in rows])
+cells = np.array([int(row["cells"]) for row in rows])
+print("Районов:", len(names))
+print("Столбцы: аренда, тыс. ₽; до метро, м; год дома")
+print("Арбат:", X[names.index("Арбат")])
 
 # S14-C02
-def nearest(pixels, centers):
-    distance = ((pixels[:, None, :] - centers[None, :, :]) ** 2).sum(axis=2)
-    return distance.argmin(axis=1)
+with (folder / "data/moscow-districts-map.json").open(encoding="utf-8") as file:
+    shapes = json.load(file)
 
 
-def miss(pixels, centers, group):
-    return float(np.sqrt(((pixels - centers[group]) ** 2).sum(axis=1).mean()))
+def draw_map(colors):
+    fig, axes = plt.subplots(1, 2, figsize=(10, 5))
+    for ax in axes:
+        for name, color in zip(names, colors):
+            for ring in shapes[name]:
+                lon, lat = np.array(ring).T
+                ax.fill(lon, lat, color=color, edgecolor="white", linewidth=0.3)
+        ax.set_aspect(1.8)
+        ax.axis("off")
+    axes[1].set(xlim=(37.35, 37.87), ylim=(55.57, 55.92))
 
 
-centers = np.array([[255, 255, 255], [0, 0, 255], [255, 0, 0], [0, 0, 0]], dtype=float)
-group = nearest(pixels, centers)
-print("Пикселей у цветов:", np.bincount(group, minlength=4))
-print("Средний промах:", round(miss(pixels, centers, group), 1))
+rent = X[:, 0]
+draw_map(plt.cm.viridis((rent - rent.min()) / (rent.max() - rent.min())))
+print("Тёмно-фиолетовый:", names[rent.argmin()], rent.min(), "тыс. ₽")
+print("Жёлтый:", names[rent.argmax()], rent.max(), "тыс. ₽")
+
 
 # S14-C03
-moved = np.array([pixels[group == j].mean(axis=0) for j in range(4)])
-group = nearest(pixels, moved)
-print("Новые центры:", moved.round().astype(int).tolist())
-print("Пикселей у цветов:", np.bincount(group, minlength=4))
-print("Средний промах:", round(miss(pixels, moved, group), 1))
+def distance(a, b):
+    return np.sqrt(((a - b) ** 2).sum())
 
+
+arbat = X[names.index("Арбат")]
+for name in ("Тверской", "Марьина Роща"):
+    other = X[names.index(name)]
+    print(name, "разница:", arbat - other, "расстояние:", round(distance(arbat, other), 1))
 
 # S14-C04
-def kmeans(pixels, k, seed):
-    centers = pixels[np.random.default_rng(seed).choice(len(pixels), k, replace=False)]
-    for steps in range(1, 51):
-        group = nearest(pixels, centers)
-        new = np.array(
-            [
-                pixels[group == j].mean(axis=0) if (group == j).any() else centers[j]
-                for j in range(k)
-            ]
+COLORS = ["royalblue", "orange", "seagreen", "crimson"]
+
+
+def show(groups):
+    for g in range(4):
+        inside = groups == g
+        biggest = [names[i] for i in np.argsort(-cells) if inside[i]][:3]
+        print(
+            COLORS[g],
+            inside.sum(),
+            "р.",
+            np.median(X[inside], axis=0).round().astype(int),
+            ", ".join(biggest),
         )
-        if np.allclose(new, centers):
-            break
-        centers = new
-    return centers, group, steps
 
 
-centers, group, steps = kmeans(pixels, 4, 0)
-print("Шагов:", steps)
-print("Центры:", centers.round().astype(int).tolist())
-print("Средний промах:", round(miss(pixels, centers, group), 1))
+raw = KMeans(4, n_init=10, random_state=0).fit_predict(X)
+show(raw)
+draw_map([COLORS[g] for g in raw])
+print("В группе Арбата районов:", (raw == raw[names.index("Арбат")]).sum())
 
 # S14-C05
-misses = []
-for seed in range(10):
-    centers, group, steps = kmeans(pixels, 4, seed)
-    misses.append(round(miss(pixels, centers, group), 1))
-print("Промахи стартов 0-9:", misses)
-print("С наименьшим промахом:", misses.count(min(misses)), "из 10")
+mean = X.mean(axis=0)
+spread = X.std(axis=0)
+Z = (X - mean) / spread
+print("Среднее:", mean.round(1))
+print("Отклонение:", spread.round(2))
+print("Арбат:", Z[names.index("Арбат")].round(2))
+for name in ("Тверской", "Марьина Роща"):
+    print(name, "расстояние:", round(distance(Z[names.index("Арбат")], Z[names.index(name)]), 2))
 
 # S14-C06
-for k in (1, 2, 4, 8, 16):
-    centers, group, steps = kmeans(pixels, k, 0)
-    bits = int(np.ceil(np.log2(k)))
-    size = len(pixels) * bits // 8 + 3 * k
-    print("k =", k, "промах", round(miss(pixels, centers, group), 1), "байт", size)
-print("Без сжатия байт:", 3 * len(pixels))
+scaled = KMeans(4, n_init=10, random_state=0).fit_predict(Z)
+show(scaled)
+draw_map([COLORS[g] for g in scaled])
 
 # S14-C07
-for k in (16, 32):
-    model = KMeans(k, n_init=4, random_state=0).fit(pixels)
-    c = model.cluster_centers_
-    sky = ((c[:, 2] > c[:, 0] + 60) & (c[:, 2] > 150)).sum()
-    green = ((c[:, 1] > c[:, 0] + 15) & (c[:, 1] > c[:, 2] + 15)).sum()
+tree = AgglomerativeClustering(4, linkage="ward").fit_predict(Z)
+show(tree)
+draw_map([COLORS[g] for g in tree])
+same = sum(np.bincount(tree[scaled == g]).max() for g in range(4))
+print("Совпали с k-means:", same, "из", len(names))
+
+
+# S14-C08
+def neighbours(name):
+    me = Z[names.index(name)]
+    closest = np.argsort(np.sqrt(((Z - me) ** 2).sum(axis=1)))[1:4]
     print(
-        "k =",
-        k,
-        "цветов неба:",
-        sky,
-        "зелёных:",
-        green,
-        "промах:",
-        round(np.sqrt(model.inertia_ / len(pixels)), 1),
+        name,
+        "|",
+        (scaled == scaled[names.index(name)]).sum(),
+        "р. в группе | похожи:",
+        ", ".join(names[i] for i in closest),
     )
+
+
+neighbours("Арбат")
+neighbours("Люблино")
+neighbours("Коммунарка")

@@ -22,7 +22,6 @@ format:
     include-in-header:
       - text: |
           <script src="../assets/slides-layout.js" defer></script>
-          <script src="../assets/seminar-python.js" defer></script>
 ---
 
 ## Как назывался тот мультфильм? {#s12-02}
@@ -54,10 +53,9 @@ format:
 
 ## C01 · Каталог мультфильмов {#s12-c01-1 .notebook-slide}
 
-```{=html}
-<form class="seminar-python" data-lesson="S12">
-  <script type="application/json">"import csv\nimport re\nfrom pathlib import Path\n\nimport numpy as np\nfrom sklearn.feature_extraction.text import CountVectorizer\n\nfolder = Path.cwd()\nwhile folder.name in (\"notebooks\", \"solutions\"):\n    folder = folder.parent\nif folder.name != \"starter\":\n    folder = folder / \"starter\"\ndata = folder / \"data\"\n\nwith (data / \"movies-mini.csv\").open(encoding=\"utf-8\") as file:\n    films = list(csv.DictReader(file))\nwith (data / \"movie-clues.csv\").open(encoding=\"utf-8\") as file:\n    clues = list(csv.DictReader(file))\n\ntitles = [film[\"title\"] for film in films]\nplots = [film[\"plot\"] for film in films]\nprint(\"Мультфильмов:\", len(films), \"Подсказок:\", len(clues))\nprint(titles[0], plots[0], sep=\"\\n\")"</script>
-  <textarea aria-label="Код Python" spellcheck="false" autocapitalize="off" autocomplete="off" translate="no">import csv
+::: {.dense-cell}
+```python
+import csv
 import re
 from pathlib import Path
 
@@ -65,36 +63,29 @@ import numpy as np
 from sklearn.feature_extraction.text import CountVectorizer
 
 folder = Path.cwd()
-while folder.name in (&quot;notebooks&quot;, &quot;solutions&quot;):
+while folder.name in ("notebooks", "solutions"):
     folder = folder.parent
-if folder.name != &quot;starter&quot;:
-    folder = folder / &quot;starter&quot;
-data = folder / &quot;data&quot;
+if folder.name != "starter":
+    folder = folder / "starter"
+data = folder / "data"
 
-with (data / &quot;movies-mini.csv&quot;).open(encoding=&quot;utf-8&quot;) as file:
+with (data / "movies-mini.csv").open(encoding="utf-8") as file:
     films = list(csv.DictReader(file))
-with (data / &quot;movie-clues.csv&quot;).open(encoding=&quot;utf-8&quot;) as file:
+with (data / "movie-clues.csv").open(encoding="utf-8") as file:
     clues = list(csv.DictReader(file))
 
-titles = [film[&quot;title&quot;] for film in films]
-plots = [film[&quot;plot&quot;] for film in films]
-print(&quot;Мультфильмов:&quot;, len(films), &quot;Подсказок:&quot;, len(clues))
-print(titles[0], plots[0], sep=&quot;\n&quot;)</textarea>
-  <div class="seminar-python-controls">
-    <button type="submit" data-run>Запустить</button>
-    <button type="button" data-stop hidden>Остановить</button>
-    <button type="button" data-original>Подставить решение</button>
-    <span role="status"></span>
-  </div>
-  <pre aria-label="Вывод Python" aria-live="polite"></pre>
-  <details>
-    <summary>Сохранённый вывод</summary>
-    <pre>Мультфильмов: 24 Подсказок: 24
-Вверх
-Карл привязывает к дому воздушные шары и улетает к водопаду в Южной Америке. На крыльце оказывается скаут Рассел. По пути герои встречают пса с говорящим ошейником.</pre>
-  </details>
-</form>
+titles = [film["title"] for film in films]
+plots = [film["plot"] for film in films]
+print("Мультфильмов:", len(films), "Подсказок:", len(clues))
+print(titles[0], plots[0], sep="\n")
 ```
+
+```text
+Мультфильмов: 24 Подсказок: 24
+Вверх
+Карл привязывает к дому воздушные шары и улетает к водопаду в Южной Америке. На крыльце оказывается скаут Рассел. По пути герои встречают пса с говорящим ошейником.
+```
+:::
 
 ## Мешок слов: что совпало {#s12-04}
 
@@ -116,25 +107,25 @@ print(titles[0], plots[0], sep=&quot;\n&quot;)</textarea>
 
 ## C02 · Мешок слов: что совпало {#s12-c02-1 .notebook-slide}
 
-```{=html}
-<form class="seminar-python" data-lesson="S12">
-  <script type="application/json">"def words(text):\n    return re.findall(r\"[а-яёa-z0-9]+\", text.lower())\n\n\nbag = CountVectorizer(tokenizer=words, token_pattern=None, lowercase=False)\ncounts = bag.fit_transform(plots).toarray()\nprint(\"Таблица:\", counts.shape)\nquery = \"дом улетел на воздушных шарах\"\nprint(\"Слова подсказки:\", words(query))\nprint(\"Слова «Вверх»:\", words(plots[0]))\nprint(\"Общие:\", sorted(set(words(query)) & set(words(plots[0]))))"</script>
-  <textarea aria-label="Код Python" spellcheck="false" autocapitalize="off" autocomplete="off" translate="no"></textarea>
-  <div class="seminar-python-controls">
-    <button type="submit" data-run>Запустить</button>
-    <button type="button" data-stop hidden>Остановить</button>
-    <button type="button" data-original>Подставить решение</button>
-    <span role="status"></span>
-  </div>
-  <pre aria-label="Вывод Python" aria-live="polite"></pre>
-  <details>
-    <summary>Сохранённый вывод</summary>
-    <pre>Таблица: (24, 391)
-Слова подсказки: [&#x27;дом&#x27;, &#x27;улетел&#x27;, &#x27;на&#x27;, &#x27;воздушных&#x27;, &#x27;шарах&#x27;]
-Слова «Вверх»: [&#x27;карл&#x27;, &#x27;привязывает&#x27;, &#x27;к&#x27;, &#x27;дому&#x27;, &#x27;воздушные&#x27;, &#x27;шары&#x27;, &#x27;и&#x27;, &#x27;улетает&#x27;, &#x27;к&#x27;, &#x27;водопаду&#x27;, &#x27;в&#x27;, &#x27;южной&#x27;, &#x27;америке&#x27;, &#x27;на&#x27;, &#x27;крыльце&#x27;, &#x27;оказывается&#x27;, &#x27;скаут&#x27;, &#x27;рассел&#x27;, &#x27;по&#x27;, &#x27;пути&#x27;, &#x27;герои&#x27;, &#x27;встречают&#x27;, &#x27;пса&#x27;, &#x27;с&#x27;, &#x27;говорящим&#x27;, &#x27;ошейником&#x27;]
-Общие: [&#x27;на&#x27;]</pre>
-  </details>
-</form>
+```python
+def words(text):
+    return re.findall(r"[а-яёa-z0-9]+", text.lower())
+
+
+bag = CountVectorizer(tokenizer=words, token_pattern=None, lowercase=False)
+counts = bag.fit_transform(plots).toarray()
+print("Таблица:", counts.shape)
+query = "дом улетел на воздушных шарах"
+print("Слова подсказки:", words(query))
+print("Слова «Вверх»:", words(plots[0]))
+print("Общие:", sorted(set(words(query)) & set(words(plots[0]))))
+```
+
+```text
+Таблица: (24, 391)
+Слова подсказки: ['дом', 'улетел', 'на', 'воздушных', 'шарах']
+Слова «Вверх»: ['карл', 'привязывает', 'к', 'дому', 'воздушные', 'шары', 'и', 'улетает', 'к', 'водопаду', 'в', 'южной', 'америке', 'на', 'крыльце', 'оказывается', 'скаут', 'рассел', 'по', 'пути', 'герои', 'встречают', 'пса', 'с', 'говорящим', 'ошейником']
+Общие: ['на']
 ```
 
 ## Почему первым вышел «Мадагаскар» {#s12-05}
@@ -154,24 +145,32 @@ print(titles[0], plots[0], sep=&quot;\n&quot;)</textarea>
 
 ## C03 · Поиск по словам {#s12-c03-1 .notebook-slide}
 
-```{=html}
-<form class="seminar-python" data-lesson="S12">
-  <script type="application/json">"def cosines(q, table):\n    dots = table @ q\n    lengths = np.linalg.norm(table, axis=1) * np.linalg.norm(q)\n    return np.divide(dots, lengths, out=np.zeros(len(table)), where=lengths > 0)\n\n\ndef by_words(text):\n    return cosines(bag.transform([text]).toarray()[0], counts)\n\n\ndef top3(scores):\n    best = np.argsort(-scores, kind=\"stable\")[:3]\n    return [(titles[i], round(float(scores[i]), 3)) for i in best if scores[i] > 0]\n\n\nprint(top3(by_words(query)))\nprint(top3(by_words(\"крыса управляла поваром за волосы\")))"</script>
-  <textarea aria-label="Код Python" spellcheck="false" autocapitalize="off" autocomplete="off" translate="no"></textarea>
-  <div class="seminar-python-controls">
-    <button type="submit" data-run>Запустить</button>
-    <button type="button" data-stop hidden>Остановить</button>
-    <button type="button" data-original>Подставить решение</button>
-    <span role="status"></span>
-  </div>
-  <pre aria-label="Вывод Python" aria-live="polite"></pre>
-  <details>
-    <summary>Сохранённый вывод</summary>
-    <pre>[(&#x27;Мадагаскар&#x27;, 0.447), (&#x27;ВАЛЛ-И&#x27;, 0.365), (&#x27;Как приручить дракона&#x27;, 0.224)]
-[(&#x27;Рататуй&#x27;, 0.254), (&#x27;Моана&#x27;, 0.151), (&#x27;Лило и Стич&#x27;, 0.147)]</pre>
-  </details>
-</form>
+::: {.dense-cell}
+```python
+def cosines(q, table):
+    dots = table @ q
+    lengths = np.linalg.norm(table, axis=1) * np.linalg.norm(q)
+    return np.divide(dots, lengths, out=np.zeros(len(table)), where=lengths > 0)
+
+
+def by_words(text):
+    return cosines(bag.transform([text]).toarray()[0], counts)
+
+
+def top3(scores):
+    best = np.argsort(-scores, kind="stable")[:3]
+    return [(titles[i], round(float(scores[i]), 3)) for i in best if scores[i] > 0]
+
+
+print(top3(by_words(query)))
+print(top3(by_words("крыса управляла поваром за волосы")))
 ```
+
+```text
+[('Мадагаскар', 0.447), ('ВАЛЛ-И', 0.365), ('Как приручить дракона', 0.224)]
+[('Рататуй', 0.254), ('Моана', 0.151), ('Лило и Стич', 0.147)]
+```
+:::
 
 ## Векторы слов {#s12-06}
 
@@ -194,24 +193,28 @@ $$\text{«крыса управляла поваром за волосы»} \to 
 
 ## C04 · Векторы слов {#s12-c04-1 .notebook-slide}
 
-```{=html}
-<form class="seminar-python" data-lesson="S12">
-  <script type="application/json">"with np.load(data / \"movie-vectors.npz\") as archive:\n    vectors = dict(zip(archive[\"words\"], archive[\"vectors\"].astype(float)))\n\n\ndef embed(text):\n    found = [vectors[word] for word in words(text) if word in vectors]\n    if not found:\n        return np.zeros(300)\n    return np.mean(found, axis=0)\n\n\nplot_vectors = np.array([embed(plot) for plot in plots])\nprint(\"Слов с векторами:\", len(vectors))\nprint(\"волосы и пряди:\", round(float(cosines(vectors[\"волосы\"], np.array([vectors[\"пряди\"]]))[0]), 3))\nprint(\"дом и дому:\", round(float(cosines(vectors[\"дом\"], np.array([vectors[\"дому\"]]))[0]), 3))"</script>
-  <textarea aria-label="Код Python" spellcheck="false" autocapitalize="off" autocomplete="off" translate="no"></textarea>
-  <div class="seminar-python-controls">
-    <button type="submit" data-run>Запустить</button>
-    <button type="button" data-stop hidden>Остановить</button>
-    <button type="button" data-original>Подставить решение</button>
-    <span role="status"></span>
-  </div>
-  <pre aria-label="Вывод Python" aria-live="polite"></pre>
-  <details>
-    <summary>Сохранённый вывод</summary>
-    <pre>Слов с векторами: 20142
+```python
+with np.load(data / "movie-vectors.npz") as archive:
+    vectors = dict(zip(archive["words"], archive["vectors"].astype(float)))
+
+
+def embed(text):
+    found = [vectors[word] for word in words(text) if word in vectors]
+    if not found:
+        return np.zeros(300)
+    return np.mean(found, axis=0)
+
+
+plot_vectors = np.array([embed(plot) for plot in plots])
+print("Слов с векторами:", len(vectors))
+print("волосы и пряди:", round(float(cosines(vectors["волосы"], np.array([vectors["пряди"]]))[0]), 3))
+print("дом и дому:", round(float(cosines(vectors["дом"], np.array([vectors["дому"]]))[0]), 3))
+```
+
+```text
+Слов с векторами: 20142
 волосы и пряди: 0.735
-дом и дому: 0.562</pre>
-  </details>
-</form>
+дом и дому: 0.562
 ```
 
 ## Слова против смысла {#s12-07}
@@ -226,27 +229,23 @@ $$\text{«крыса управляла поваром за волосы»} \to 
 
 ## C05 · Слова против смысла {#s12-c05-1 .notebook-slide}
 
-```{=html}
-<form class="seminar-python" data-lesson="S12">
-  <script type="application/json">"def by_meaning(text):\n    return cosines(embed(text), plot_vectors)\n\n\nfor label, text in [(\"дом\", query), (\"грызун\", \"грызун командует кулинаром\"), (\"мышь\", \"мышь готовит еду\")]:\n    print(label, \"слова:\", top3(by_words(text)))\n    print(label, \"смысл:\", top3(by_meaning(text)))"</script>
-  <textarea aria-label="Код Python" spellcheck="false" autocapitalize="off" autocomplete="off" translate="no"></textarea>
-  <div class="seminar-python-controls">
-    <button type="submit" data-run>Запустить</button>
-    <button type="button" data-stop hidden>Остановить</button>
-    <button type="button" data-original>Подставить решение</button>
-    <span role="status"></span>
-  </div>
-  <pre aria-label="Вывод Python" aria-live="polite"></pre>
-  <details>
-    <summary>Сохранённый вывод</summary>
-    <pre>дом слова: [(&#x27;Мадагаскар&#x27;, 0.447), (&#x27;ВАЛЛ-И&#x27;, 0.365), (&#x27;Как приручить дракона&#x27;, 0.224)]
-дом смысл: [(&#x27;ВАЛЛ-И&#x27;, 0.598), (&#x27;Вверх&#x27;, 0.592), (&#x27;Душа&#x27;, 0.582)]
+```python
+def by_meaning(text):
+    return cosines(embed(text), plot_vectors)
+
+
+for label, text in [("дом", query), ("грызун", "грызун командует кулинаром"), ("мышь", "мышь готовит еду")]:
+    print(label, "слова:", top3(by_words(text)))
+    print(label, "смысл:", top3(by_meaning(text)))
+```
+
+```text
+дом слова: [('Мадагаскар', 0.447), ('ВАЛЛ-И', 0.365), ('Как приручить дракона', 0.224)]
+дом смысл: [('ВАЛЛ-И', 0.598), ('Вверх', 0.592), ('Душа', 0.582)]
 грызун слова: []
-грызун смысл: [(&#x27;Как приручить дракона&#x27;, 0.25), (&#x27;Город героев&#x27;, 0.242), (&#x27;Рататуй&#x27;, 0.196)]
-мышь слова: [(&#x27;Кунг-фу Панда&#x27;, 0.141), (&#x27;Унесённые призраками&#x27;, 0.129), (&#x27;Рататуй&#x27;, 0.127)]
-мышь смысл: [(&#x27;Рататуй&#x27;, 0.593), (&#x27;Унесённые призраками&#x27;, 0.513), (&#x27;Мадагаскар&#x27;, 0.479)]</pre>
-  </details>
-</form>
+грызун смысл: [('Как приручить дракона', 0.25), ('Город героев', 0.242), ('Рататуй', 0.196)]
+мышь слова: [('Кунг-фу Панда', 0.141), ('Унесённые призраками', 0.129), ('Рататуй', 0.127)]
+мышь смысл: [('Рататуй', 0.593), ('Унесённые призраками', 0.513), ('Мадагаскар', 0.479)]
 ```
 
 ## Проверка на 16 подсказках {#s12-08}
@@ -266,25 +265,36 @@ $$\text{«крыса управляла поваром за волосы»} \to 
 
 ## C06 · Проверка на 16 подсказках {#s12-c06-1 .notebook-slide}
 
-```{=html}
-<form class="seminar-python" data-lesson="S12">
-  <script type="application/json">"def place(scores, title):\n    order = [titles[i] for i in np.argsort(-scores, kind=\"stable\") if scores[i] > 0]\n    if title in order:\n        return order.index(title) + 1\n    return None\n\n\ntitle_of = {film[\"film_id\"]: film[\"title\"] for film in films}\nresults = {}\nfor clue in clues:\n    if clue[\"part\"] == \"test\":\n        title = title_of[clue[\"film_id\"]]\n        results[title] = [place(by_words(clue[\"query\"]), title), place(by_meaning(clue[\"query\"]), title)]\n\nfor column, method in enumerate([\"слова\", \"смысл\"]):\n    places = [pair[column] for pair in results.values()]\n    first = places.count(1)\n    top = sum(number is not None and number \u003c= 3 for number in places)\n    print(method, \"первое место:\", first, \"из 16, в тройке:\", top, \"из 16\")\nprint(\"В поисках Немо, места по словам и по смыслу:\", results[\"В поисках Немо\"])"</script>
-  <textarea aria-label="Код Python" spellcheck="false" autocapitalize="off" autocomplete="off" translate="no"></textarea>
-  <div class="seminar-python-controls">
-    <button type="submit" data-run>Запустить</button>
-    <button type="button" data-stop hidden>Остановить</button>
-    <button type="button" data-original>Подставить решение</button>
-    <span role="status"></span>
-  </div>
-  <pre aria-label="Вывод Python" aria-live="polite"></pre>
-  <details>
-    <summary>Сохранённый вывод</summary>
-    <pre>слова первое место: 3 из 16, в тройке: 4 из 16
-смысл первое место: 5 из 16, в тройке: 9 из 16
-В поисках Немо, места по словам и по смыслу: [1, 24]</pre>
-  </details>
-</form>
+::: {.dense-cell}
+```python
+def place(scores, title):
+    order = [titles[i] for i in np.argsort(-scores, kind="stable") if scores[i] > 0]
+    if title in order:
+        return order.index(title) + 1
+    return None
+
+
+title_of = {film["film_id"]: film["title"] for film in films}
+results = {}
+for clue in clues:
+    if clue["part"] == "test":
+        title = title_of[clue["film_id"]]
+        results[title] = [place(by_words(clue["query"]), title), place(by_meaning(clue["query"]), title)]
+
+for column, method in enumerate(["слова", "смысл"]):
+    places = [pair[column] for pair in results.values()]
+    first = places.count(1)
+    top = sum(number is not None and number <= 3 for number in places)
+    print(method, "первое место:", first, "из 16, в тройке:", top, "из 16")
+print("В поисках Немо, места по словам и по смыслу:", results["В поисках Немо"])
 ```
+
+```text
+слова первое место: 3 из 16, в тройке: 4 из 16
+смысл первое место: 5 из 16, в тройке: 9 из 16
+В поисках Немо, места по словам и по смыслу: [1, 24]
+```
+:::
 
 ## Ваша подсказка {#s12-09}
 
@@ -305,22 +315,15 @@ $$\text{«крыса управляла поваром за волосы»} \to 
 
 ## C07 · Ваша подсказка {#s12-c07-1 .notebook-slide}
 
-```{=html}
-<form class="seminar-python" data-lesson="S12">
-  <script type="application/json">"mine = \"робот растит гусёнка\"\nprint(\"слова:\", top3(by_words(mine)))\nprint(\"смысл:\", top3(by_meaning(mine)))\nprint(\"Нет вектора:\", [word for word in words(mine) if word not in vectors])"</script>
-  <textarea aria-label="Код Python" spellcheck="false" autocapitalize="off" autocomplete="off" translate="no"></textarea>
-  <div class="seminar-python-controls">
-    <button type="submit" data-run>Запустить</button>
-    <button type="button" data-stop hidden>Остановить</button>
-    <button type="button" data-original>Подставить решение</button>
-    <span role="status"></span>
-  </div>
-  <pre aria-label="Вывод Python" aria-live="polite"></pre>
-  <details>
-    <summary>Сохранённый вывод</summary>
-    <pre>слова: [(&#x27;Дикий робот&#x27;, 0.369), (&#x27;Город героев&#x27;, 0.129), (&#x27;ВАЛЛ-И&#x27;, 0.105)]
-смысл: [(&#x27;Дикий робот&#x27;, 0.418), (&#x27;ВАЛЛ-И&#x27;, 0.325), (&#x27;Город героев&#x27;, 0.292)]
-Нет вектора: [&#x27;гусёнка&#x27;]</pre>
-  </details>
-</form>
+```python
+mine = "робот растит гусёнка"
+print("слова:", top3(by_words(mine)))
+print("смысл:", top3(by_meaning(mine)))
+print("Нет вектора:", [word for word in words(mine) if word not in vectors])
+```
+
+```text
+слова: [('Дикий робот', 0.369), ('Город героев', 0.129), ('ВАЛЛ-И', 0.105)]
+смысл: [('Дикий робот', 0.418), ('ВАЛЛ-И', 0.325), ('Город героев', 0.292)]
+Нет вектора: ['гусёнка']
 ```

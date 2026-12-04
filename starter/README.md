@@ -21,15 +21,15 @@ Jupyter откроет каталог `notebooks`. Выберите Python из 
 
 ## Материалы 4 декабря
 
-В презентациях S13 и S14 код можно вводить и выполнять прямо на слайдах.
+Код пишем в Jupyter. На слайдах S11-S14 показаны код и вывод полного notebook.
 
 | Семинар | Пустой notebook | Полный пример | Код |
 |---|---|---|---|
-| S13 · Районы Москвы: группы без ответов | [S13](notebooks/S13-live-coding.ipynb) | [С результатами](notebooks/solutions/S13-complete.ipynb) | [s13.py](lessons/s13.py) |
-| S14 · k-means своими руками: собор в 4 цветах | [S14](notebooks/S14-live-coding.ipynb) | [С результатами](notebooks/solutions/S14-complete.ipynb) | [s14.py](lessons/s14.py) |
+| S13 · k-means своими руками: собор в 4 цветах | [S13](notebooks/S13-live-coding.ipynb) | [С результатами](notebooks/solutions/S13-complete.ipynb) | [s13.py](lessons/s13.py) |
+| S14 · Районы Москвы на карте: группы без ответов | [S14](notebooks/S14-live-coding.ipynb) | [С результатами](notebooks/solutions/S14-complete.ipynb) | [s14.py](lessons/s14.py) |
 
-В S13 [районы Москвы](data/MOSCOW-DISTRICTS-README.md) делятся на группы до и после стандартизации признаков.
-В S14 k-means своими руками сжимает [фото собора](data/CATHEDRAL-README.md) до нескольких цветов.
+В S13 k-means своими руками сжимает [фото собора](data/CATHEDRAL-README.md) до нескольких цветов.
+В S14 [районы Москвы](data/MOSCOW-DISTRICTS-README.md) появляются на карте и делятся на группы до и после стандартизации признаков.
 
 ## Материалы 20 ноября
 

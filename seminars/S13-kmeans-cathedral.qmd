@@ -1,0 +1,311 @@
+---
+title: 'k-means своими руками: собор в 4 цветах'
+subtitle: 'Семинар 13'
+author: "Машков И. И. · кафедра П-1"
+date: "2026-12-04"
+date-format: "D MMMM YYYY"
+format:
+  revealjs:
+    theme: [default, ../assets/theme/slides.scss, ../assets/theme/oct23.scss, ../assets/theme/nov06.scss, ../assets/theme/nov20.scss, ../assets/theme/dec04.scss]
+    html-math-method:
+      method: katex
+      url: ../assets/vendor/katex/
+    width: 1280
+    height: 720
+    margin: 0.04
+    center: true
+    slide-number: c/t
+    show-slide-number: all
+    transition: none
+    footer: "Машинное обучение · П-1 · S13"
+    chalkboard: true
+    include-in-header:
+      - text: |
+          <script src="../assets/slides-layout.js" defer></script>
+---
+
+## Собор в числах {#s13-02}
+
+![](../assets/generated/dec04/original.png){height=250 fig-alt="Собор Василия Блаженного, 240 × 222 пикселя"}
+
+| | R | G | B |
+|---|:-:|:-:|:-:|
+| небо, строка 10, столбец 20 | 90 | 141 | 233 |
+| кирпич, строка 135, столбец 89 | 227 | 154 | 130 |
+
+Фото: массив $222\times240\times3$ → таблица $53\,280\times3$.
+
+[Данные: фото собора Василия Блаженного (Юрий Д.К., Wikimedia Commons, CC BY 4.0), 240 × 222 = 53 280 пикселей]{.given}
+
+## C01 · Собор в числах {#s13-c01-1 .notebook-slide}
+
+::: {.dense-cell}
+```python
+from pathlib import Path
+
+import numpy as np
+from sklearn.cluster import KMeans
+
+folder = Path.cwd()
+while folder.name in ("notebooks", "solutions"):
+    folder = folder.parent
+if folder.name != "starter":
+    folder = folder / "starter"
+photo = np.load(folder / "data/cathedral.npz")["pixels"]
+pixels = photo.reshape(-1, 3).astype(float)
+print("Фото:", photo.shape)
+print("Пикселей:", len(pixels))
+print("Разных цветов:", len(np.unique(pixels, axis=0)))
+print("Небо:", photo[10, 20], "кирпич:", photo[135, 89])
+```
+
+```text
+Фото: (222, 240, 3)
+Пикселей: 53280
+Разных цветов: 28808
+Небо: [ 90 141 233] кирпич: [227 154 130]
+```
+:::
+
+## Палитра вручную {#s13-03}
+
+Палитра: белый (255, 255, 255), синий (0, 0, 255), красный (255, 0, 0), чёрный (0, 0, 0).
+
+**Получится ли промах меньше, чем 91,6 у одного среднего цвета?**
+
+::: {.fragment}
+| | белый | синий | красный | чёрный |
+|---|:-:|:-:|:-:|:-:|
+| пикселей | 18 070 | 22 197 | 3 996 | 9 017 |
+
+Промах **160,4**: хуже одного среднего цвета.
+:::
+
+Соревнование: подберите свои 4 цвета с промахом меньше. Рекорд k-means: **32,9**.
+
+[Данные: фото собора Василия Блаженного (Юрий Д.К., Wikimedia Commons, CC BY 4.0), 240 × 222 = 53 280 пикселей; промах: $\sqrt{J/n}$]{.given}
+
+## C02 · Палитра вручную {#s13-c02-1 .notebook-slide}
+
+```python
+def nearest(pixels, centers):
+    distance = ((pixels[:, None, :] - centers[None, :, :]) ** 2).sum(axis=2)
+    return distance.argmin(axis=1)
+
+
+def miss(pixels, centers, group):
+    return float(np.sqrt(((pixels - centers[group]) ** 2).sum(axis=1).mean()))
+
+
+centers = np.array([[255, 255, 255], [0, 0, 255], [255, 0, 0], [0, 0, 0]], dtype=float)
+group = nearest(pixels, centers)
+print("Пикселей у цветов:", np.bincount(group, minlength=4))
+print("Средний промах:", round(miss(pixels, centers, group), 1))
+```
+
+```text
+Пикселей у цветов: [18070 22197  3996  9017]
+Средний промах: 160.4
+```
+
+## Один шаг k-means {#s13-04}
+
+Каждый цвет переезжает в **среднее** своих пикселей, затем пиксели заново выбирают ближайший.
+
+::: {.fragment}
+| | было | стало | пикселей |
+|---|:-:|:-:|:-:|
+| белый | 255, 255, 255 | 162, 168, 180 | 11 813 |
+| синий | 0, 0, 255 | 85, 138, 231 | 26 260 |
+| красный | 255, 0, 0 | 154, 112, 94 | 7 559 |
+| чёрный | 0, 0, 0 | 83, 75, 61 | 7 648 |
+
+Промах: **160,4 → 37,1** за один шаг.
+:::
+
+[Данные: фото собора Василия Блаженного (Юрий Д.К., Wikimedia Commons, CC BY 4.0), 240 × 222 = 53 280 пикселей; промах: $\sqrt{J/n}$]{.given}
+
+## C03 · Один шаг k-means {#s13-c03-1 .notebook-slide}
+
+```python
+moved = np.array([pixels[group == j].mean(axis=0) for j in range(4)])
+group = nearest(pixels, moved)
+print("Новые центры:", moved.round().astype(int).tolist())
+print("Пикселей у цветов:", np.bincount(group, minlength=4))
+print("Средний промах:", round(miss(pixels, moved, group), 1))
+```
+
+```text
+Новые центры: [[162, 168, 180], [85, 138, 231], [154, 112, 94], [83, 75, 61]]
+Пикселей у цветов: [11813 26260  7559  7648]
+Средний промах: 37.1
+```
+
+## k-means целиком {#s13-05}
+
+```
+старт: k случайных пикселей
+повторять не больше 50 раз:
+    группы = ближайший центр
+    новые центры = среднее групп
+    если центры не сдвинулись: стоп
+```
+
+::: {.fragment}
+$k=4$, старт 0: **31** шаг, центры (90, 144, 234), (139, 123, 109), (76, 63, 49), (187, 175, 164), промах **32,9**.
+:::
+
+[Данные: фото собора Василия Блаженного (Юрий Д.К., Wikimedia Commons, CC BY 4.0), 240 × 222 = 53 280 пикселей; промах: $\sqrt{J/n}$; k-means из C04: старт из k случайных пикселей, не больше 50 шагов]{.given}
+
+## C04 · k-means целиком {#s13-c04-1 .notebook-slide}
+
+```python
+def kmeans(pixels, k, seed):
+    centers = pixels[np.random.default_rng(seed).choice(len(pixels), k, replace=False)]
+    for steps in range(1, 51):
+        group = nearest(pixels, centers)
+        new = np.array([pixels[group == j].mean(axis=0) if (group == j).any() else centers[j] for j in range(k)])
+        if np.allclose(new, centers):
+            break
+        centers = new
+    return centers, group, steps
+
+
+centers, group, steps = kmeans(pixels, 4, 0)
+print("Шагов:", steps)
+print("Центры:", centers.round().astype(int).tolist())
+print("Средний промах:", round(miss(pixels, centers, group), 1))
+```
+
+```text
+Шагов: 31
+Центры: [[90, 144, 234], [139, 123, 109], [76, 63, 49], [187, 175, 164]]
+Средний промах: 32.9
+```
+
+## Десять стартов {#s13-06}
+
+Каждый старт даёт свой ответ? Запускаем seed = 0, 1, ..., 9.
+
+::: {.fragment}
+Промахи: 32,9; 32,9; **37,7**; 32,9; 32,9; 32,9; **37,7**; 32,9; **37,7**; **37,7**.
+
+Наименьший промах у **6** стартов из 10. В плохих небо получает 2 цвета, собор 2.
+:::
+
+::: {.columns}
+::: {.column width="50%"}
+![](../assets/generated/dec04/restart0.png){width=260 fig-alt="Хороший старт: одно небо, три цвета на собор"}
+[старт 0: 32,9]{.caption}
+:::
+::: {.column width="50%"}
+![](../assets/generated/dec04/restart2.png){width=260 fig-alt="Плохой старт: два оттенка неба, собор коричневый"}
+[старт 2: 37,7]{.caption}
+:::
+:::
+
+[Данные: фото собора Василия Блаженного (Юрий Д.К., Wikimedia Commons, CC BY 4.0), 240 × 222 = 53 280 пикселей; промах: $\sqrt{J/n}$; k-means из C04: старт из k случайных пикселей, не больше 50 шагов]{.given}
+
+## C05 · Десять стартов {#s13-c05-1 .notebook-slide}
+
+```python
+misses = []
+for seed in range(10):
+    centers, group, steps = kmeans(pixels, 4, seed)
+    misses.append(round(miss(pixels, centers, group), 1))
+print("Промахи стартов 0-9:", misses)
+print("С наименьшим промахом:", misses.count(min(misses)), "из 10")
+```
+
+```text
+Промахи стартов 0-9: [32.9, 32.9, 37.7, 32.9, 32.9, 32.9, 37.7, 32.9, 37.7, 37.7]
+С наименьшим промахом: 6 из 10
+```
+
+## Сколько цветов и сколько байт {#s13-07}
+
+Номер одного из $k$ цветов: $\lceil\log_2 k\rceil$ бит. Размер: $\dfrac{n\cdot\text{бит}}{8}+3k$ байт.
+
+| $k$ | 1 | 2 | 4 | 8 | 16 |
+|---|:-:|:-:|:-:|:-:|:-:|
+| промах | 91,6 | 63,7 | 32,9 | 24,8 | 19,4 |
+| байт | 3 | 6 666 | 13 332 | 20 004 | 26 688 |
+
+Без сжатия: $3\cdot53\,280=159\,840$ байт. $k=16$: $53\,280\cdot4/8+48=26\,688$, в **6** раз меньше.
+
+**Какое $k$ взяли бы вы?**
+
+[Данные: фото собора Василия Блаженного (Юрий Д.К., Wikimedia Commons, CC BY 4.0), 240 × 222 = 53 280 пикселей; промах: $\sqrt{J/n}$; k-means из C04: старт из k случайных пикселей, не больше 50 шагов; старт 0]{.given}
+
+## C06 · Сколько цветов и сколько байт {#s13-c06-1 .notebook-slide}
+
+```python
+for k in (1, 2, 4, 8, 16):
+    centers, group, steps = kmeans(pixels, k, 0)
+    bits = int(np.ceil(np.log2(k)))
+    size = len(pixels) * bits // 8 + 3 * k
+    print("k =", k, "промах", round(miss(pixels, centers, group), 1), "байт", size)
+print("Без сжатия байт:", 3 * len(pixels))
+```
+
+```text
+k = 1 промах 91.6 байт 3
+k = 2 промах 63.7 байт 6666
+k = 4 промах 32.9 байт 13332
+k = 8 промах 24.8 байт 20004
+k = 16 промах 19.4 байт 26688
+Без сжатия байт: 159840
+```
+
+## Небо против куполов {#s13-08}
+
+| $k$ | цветов неба | зелёных | промах |
+|:-:|:-:|:-:|:-:|
+| 16 | [4]{.fragment} | [0]{.fragment} | 17,9 |
+| 32 | [5]{.fragment} | [2]{.fragment} | 13,3 |
+
+::: {.columns}
+::: {.column width="33%"}
+![](../assets/generated/dec04/domes-original.png){width=260 fig-alt="Купола на оригинале"}
+[оригинал]{.caption}
+:::
+::: {.column width="33%"}
+![](../assets/generated/dec04/domes-sk16.png){width=260 fig-alt="Купола при 16 цветах"}
+[16 цветов]{.caption}
+:::
+::: {.column width="33%"}
+![](../assets/generated/dec04/domes-sk32.png){width=260 fig-alt="Купола при 32 цветах"}
+[32 цвета]{.caption}
+:::
+:::
+
+[Данные: фото собора Василия Блаженного (Юрий Д.К., Wikimedia Commons, CC BY 4.0), 240 × 222 = 53 280 пикселей; промах: $\sqrt{J/n}$; KMeans из scikit-learn, 4 старта k-means++, random_state = 0; небо: B > R + 60 и B > 150; зелёный: G > R + 15 и G > B + 15]{.given}
+
+## C07 · Небо против куполов {#s13-c07-1 .notebook-slide}
+
+```python
+for k in (16, 32):
+    model = KMeans(k, n_init=4, random_state=0).fit(pixels)
+    c = model.cluster_centers_
+    sky = ((c[:, 2] > c[:, 0] + 60) & (c[:, 2] > 150)).sum()
+    green = ((c[:, 1] > c[:, 0] + 15) & (c[:, 1] > c[:, 2] + 15)).sum()
+    print("k =", k, "цветов неба:", sky, "зелёных:", green, "промах:", round(np.sqrt(model.inertia_ / len(pixels)), 1))
+```
+
+```text
+k = 16 цветов неба: 4 зелёных: 0 промах: 17.9
+k = 32 цветов неба: 5 зелёных: 2 промах: 13.3
+```
+
+## Что получилось {#s13-09}
+
+| Ячейка | Что увидели |
+|---|---|
+| C02 | палитра вручную: 4 цвета наугад хуже одного среднего |
+| C03-C04 | k-means в 9 строк: 4 цвета, промах 32,9 |
+| C05 | 10 стартов: хорошие и плохие ответы |
+| C06-C07 | 16 цветов в 6 раз меньше байт; небу 4 цвета, зелёному 0 |
+
+На следующем семинаре: районы Москвы на карте, масштаб признаков и дерево районов.
+
+[Данные: фото собора Василия Блаженного (Юрий Д.К., Wikimedia Commons, CC BY 4.0), 240 × 222 = 53 280 пикселей]{.given}

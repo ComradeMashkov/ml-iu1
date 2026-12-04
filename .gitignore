@@ -98,6 +98,14 @@ venv/
 !/assets/generated/dec04/domes-original.png
 !/assets/generated/dec04/domes-sk16.png
 !/assets/generated/dec04/domes-sk32.png
+!/assets/generated/dec04/even8.png
+!/assets/generated/dec04/border.png
+!/assets/generated/dec04/place0.png
+!/assets/generated/dec04/place1.png
+!/assets/generated/dec04/place3.png
+!/assets/generated/dec04/rent-map.png
+!/assets/generated/dec04/groups-map.png
+!/assets/generated/notebooks/*.png
 /assets/media/*
 !/assets/media/gofman-algorithm-meme.png
 !/assets/media/delivery-helldivers.jpg
@@ -113,5 +121,4 @@ venv/
 /.codex/
 /.agents/
 *.zip
-!/assets/vendor/pyodide/python_stdlib.zip
 *.log

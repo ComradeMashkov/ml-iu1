@@ -51,74 +51,14 @@
 .reveal .word-game-list .rank { text-align: right; font-variant-numeric: tabular-nums; }
 .reveal .word-game-list .last .word { font-weight: 700; }
 
-// Editable Python on the seminar slides.
-.reveal .seminar-python {
-  width: 100%;
-  text-align: left;
-}
-.reveal .seminar-python textarea,
-.reveal .seminar-python pre {
-  box-sizing: border-box;
-  display: block;
-  width: 100%;
-  margin: 0;
-  padding: .45em .65em;
-  border: 1px solid #a6b3bd;
-  border-radius: 4px;
-  color: #1c2932;
-  background: #f5f7fa;
-  font: 20px/1.28 "Fira Mono", Menlo, monospace;
-  tab-size: 4;
-}
-.reveal .seminar-python textarea {
-  height: 268px;
-  resize: none;
-  white-space: pre;
-  background: #fff;
-}
-.reveal .seminar-python pre {
-  max-height: 176px;
-  overflow: auto;
+// Static notebook cells on S11-S14: long lines wrap instead of hiding behind the slide edge.
+.reveal section.notebook-slide pre code {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-.reveal .seminar-python pre:empty,
-.reveal .seminar-python:has(details[open]) > pre {
-  display: none;
-}
-.reveal .seminar-python-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .5em;
-  margin: .4em 0;
   font-size: 19px;
+  max-height: 560px;
 }
-.reveal .seminar-python button {
-  padding: .3em .6em;
-  border: 1px solid #59798f;
-  border-radius: 4px;
-  color: #214b69;
-  background: #f4f7fa;
-  cursor: pointer;
-  font: inherit;
+.reveal section.notebook-slide .dense-cell pre code {
+  font-size: 13px;
+  line-height: 1.3;
 }
-.reveal .seminar-python button[data-run]:enabled {
-  color: white;
-  border-color: #215caf;
-  background: #215caf;
-}
-.reveal .seminar-python button:disabled { opacity: .6; cursor: default; }
-.reveal .seminar-python [hidden] { display: none; }
-.reveal .seminar-python textarea:focus-visible,
-.reveal .seminar-python button:focus-visible,
-.reveal .seminar-python summary:focus-visible {
-  outline: 2px solid #215caf;
-  outline-offset: 2px;
-}
-.reveal .seminar-python details {
-  margin-top: .3em;
-  font-size: 17px;
-  color: #394c5d;
-}
-.reveal .seminar-python summary { cursor: pointer; }
